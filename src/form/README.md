@@ -106,6 +106,7 @@ A single-line input with a floating label, optional affixes, and an optional hin
 - `IconLeft` shows a Phosphor icon before the input, for example `"ph-magnifying-glass"`.
 - `LabelOneWayStatePath` renders the legend, the placeholder, and the accessible name from an Alpine path. `Label` remains the static fallback.
 - The floating legend and spacing treat only an empty string, `null`, or `undefined` as empty. A numeric `0` counts as a filled value, so the legend stays visible.
+- A two-way bound field syncs Chrome autofill values into Alpine state, so the floating legend and spacing stay in step with the input.
 - An affix shows a static value (`AffixLeftValue`, `AffixRightValue`) or a state path (`AffixLeftStatePath`, `AffixRightStatePath`). `AffixLeftWidthPercent` and `AffixRightWidthPercent` fix the affix width, for example `25`.
 - `AffixRightComponent` renders a templ component at the right edge. `PasswordInput` uses it for its buttons.
 - A number input takes `InputNumberMin`, `InputNumberMax`, and `InputNumberStep`.
@@ -357,7 +358,7 @@ A dropdown with a filter box. Use it for more than about ten options. The list s
 })
 ```
 
-- It takes the `FlatOptions` and `LabelValueOptions` modes of `SelectInput`. The filter matches the label and ignores case.
+- It takes the `FlatOptions` and `LabelValueOptions` modes of `SelectInput`. The filter matches the label and ignores case. Reopening a single select shows every option until the user types a filter.
 - `LabelOneWayStatePath` renders the legend, the empty placeholder, and the accessible name from an Alpine path. `Label` remains the static fallback.
 - `IsMultiSelect` binds an array and keeps the list open after each toggle.
 - `SelectionDisplay` takes `SearchableSelectInputSelectionDisplayText` (the default, which joins the labels) or `SearchableSelectInputSelectionDisplayTags`.

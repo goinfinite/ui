@@ -1,6 +1,13 @@
 # Changelog
 
 ```log
+0.4.2 - 2026/12/29
+fix: show every SearchableSelectInput option when reopening a selected single select
+fix: reset SearchableSelectInput search state on bound changes and custom values
+fix: sync InputField Alpine state and floating legend when Chrome autofills
+test: cover reopened searchable select options and InputField autofill state sync
+docs: update the form context and regenerate the demo page
+
 0.4.1 - 2026/12/29
 fix: keep form text inputs and textareas dark and readable when Chrome autofills them
 test: cover Chrome autofill styling across the form text inputs and textareas

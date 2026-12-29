@@ -8,7 +8,7 @@ Single-line text input with configurable type (text, email, number, date, passwo
 
 **Flow:**
 
-1. `src/form/inputField.templ` — Component definition with InputFieldSettings struct exposing InputType, Label, LabelOneWayStatePath, TextCase, TwoWayStatePath, Value, Size, optional affixes, affix width percentages, AffixRightComponent for an arbitrary right-edge component, and InputTypeExpression for a runtime type; LabelOneWayStatePath renders the legend, the placeholder, and the accessible name with Alpine bindings, while Label remains the static fallback; the empty-state checks treat only an empty string, null, or undefined as empty so numeric zero keeps the legend and spacing
+1. `src/form/inputField.templ` — Component definition with InputFieldSettings struct exposing InputType, Label, LabelOneWayStatePath, TextCase, TwoWayStatePath, Value, Size, optional affixes, affix width percentages, AffixRightComponent for an arbitrary right-edge component, and InputTypeExpression for a runtime type; LabelOneWayStatePath renders the legend, the placeholder, and the accessible name with Alpine bindings, while Label remains the static fallback; the empty-state checks treat only an empty string, null, or undefined as empty so numeric zero keeps the legend and spacing; a two-way bound input syncs Chrome autofill values into the state path through the autofill animationstart event
 2. `src/form/inputHint.templ` — Shared hint renderer for the tooltip and description display modes
 3. `src/form/inputField_templ.go` — Compiled templ output rendering HTML input with Alpine.js binding and Tailwind styling
 
@@ -16,12 +16,12 @@ Single-line text input with configurable type (text, email, number, date, passwo
 
 ## Form Autofill Styling
 
-Form text inputs and textareas keep a dark field surface and light text while Chrome autofills them.
+Form text inputs and textareas keep a dark field surface and light text while Chrome autofills them. A two-way bound InputField also syncs the autofilled value into Alpine state so the floating legend stays visible.
 
 **Flow:**
 
-1. `src/form/inputField.templ`, `src/form/textArea.templ`, `src/form/dateTimePicker.templ`, `src/form/dualSelectInput.templ`, `src/form/searchableSelectInput.templ` — Apply the `[color-scheme:dark]` and `autofill:` UnoCSS utility classes directly to the real input or textarea
-2. `tests/ui/specs/form/inputAutofill.spec.js` — Forced Chromium autofill check for every text field family
+1. `src/form/inputField.templ`, `src/form/textArea.templ`, `src/form/dateTimePicker.templ`, `src/form/dualSelectInput.templ`, `src/form/searchableSelectInput.templ` — Apply the `[color-scheme:dark]` and `autofill:` UnoCSS utility classes directly to the real input or textarea; InputField adds the autofill sync keyframe class and dispatches an input event on animationstart
+2. `tests/ui/specs/form/inputAutofill.spec.js` — Forced Chromium autofill check for every text field family and the InputField state sync
 
 ---
 
@@ -85,13 +85,13 @@ One control that combines a select for the unit or operator with a text or numbe
 
 ## Searchable Select
 
-Dropdown with a filter box that narrows local options in place, a clear button, a No matches row, and a max-height scroll list. Single mode binds one value; multi mode binds an array and shows the joined labels or removable tags. With tags, a typed value becomes a tag when custom values are enabled; Enter adds, Backspace removes the last tag, and each tag carries a remove button.
+Dropdown with a filter box that narrows local options in place, a clear button, a No matches row, and a max-height scroll list. Single mode binds one value and shows every option when the dropdown reopens; multi mode binds an array and shows the joined labels or removable tags. With tags, a typed value becomes a tag when custom values are enabled; Enter adds, Backspace removes the last tag, and each tag carries a remove button.
 
 **Flow:**
 
 1. `src/form/searchableSelectInput.templ` — SearchableSelectInputSettings with the LabelOneWayStatePath legend, empty placeholder, and accessible-name binding, and the shared shell, trigger, filter input, action icons, selected labels, selected tags with tag color settings, local option rows, and local dropdown
 2. `src/form/searchableSelectInput.go` — The client config types and resolvers (normalized items, multi-select and custom-value flags, remote settings, the selection presentation), plus the selection, toggle, clear, custom-value, tag-remove, tag-backspace, and selected-state expression builders
-3. `src/form/searchableSelectInputState.js` — Shared Alpine data component: filter, visibility, No matches, selected-label lookup, and the remote fetch lifecycle
+3. `src/form/searchableSelectInputState.js` — Shared Alpine data component: filter, visibility, No matches, selected-label lookup, and the remote fetch lifecycle; filtered items return the full configured list unless the user is searching
 4. `src/import/toolset/selectDropdown.js` — Shared fixed-viewport dropdown positioning and controller shared by SelectInput, DualSelectInput, SearchableSelectInput, and RemoteSearchableSelectInput
 5. `src/form/selectDropdown.go` — Shared fixed-position dropdown surface classes with the optional border color and radius, and the open-list height settings
 6. `src/form/searchableSelectInput_test.go` — Tests for the item and presentation resolvers, the expression builders, and the rendered dropdown
