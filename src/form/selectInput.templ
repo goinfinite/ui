@@ -248,7 +248,7 @@ templ SelectInput(componentSettings SelectInputSettings) {
 		}
 		<div class="flex w-full flex-col">
 			<fieldset
-				class={ triggerBackgroundClass + " relative -mt-1.5 w-full " + triggerBorderRadiusClass + " border " + triggerBorderClass + " transition-colors autofill:bg-neutral-50/20 focus-within:border-neutral-50/30 hover:border-neutral-50/30" }
+				class={ triggerBackgroundClass + " relative -mt-1.5 w-full " + triggerBorderRadiusClass + " border " + triggerBorderClass + " transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30" }
 				if len(fieldsetClassEntries) > 0 {
 					:class={ "{" + strings.Join(fieldsetClassEntries, ", ") + "}" }
 				}

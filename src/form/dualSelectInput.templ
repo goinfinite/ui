@@ -68,7 +68,7 @@ templ DualSelectInput(componentSettings DualSelectInputSettings) {
 	{{ fieldRightBorderRadiusClass := "rounded-r" + strings.TrimPrefix(fieldBorderRadiusClass, "rounded") }}
 	{{ fieldDividerClass := uiToolset.BorderColorClassResolver(fieldStyle.DividerColor, "border-neutral-50/5") }}
 	{{ fieldTextColorClass := uiToolset.TextColorClassResolver(fieldStyle.TextColor, "text-neutral-100") }}
-	{{ fieldsetClasses := fieldBackgroundClass + " relative -mt-" + sizeTokens.LabelOffset + " flex w-full min-w-0 grow flex-col " + fieldBorderRadiusClass + " border " + fieldBorderClass + " transition-colors autofill:bg-neutral-50/20 focus-within:border-neutral-50/30 hover:border-neutral-50/30" }}
+	{{ fieldsetClasses := fieldBackgroundClass + " relative -mt-" + sizeTokens.LabelOffset + " flex w-full min-w-0 grow flex-col " + fieldBorderRadiusClass + " border " + fieldBorderClass + " transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30" }}
 	{{ dropdownClasses := selectDropdownSurfaceClassesResolver(componentSettings.Dropdown.BackgroundColor, componentSettings.Dropdown.BorderColor, componentSettings.Dropdown.BorderRadius, "", "") }}
 	{{ selectStatePath := componentSettings.SelectTwoWayStatePath }}
 	if selectStatePath == "" {
@@ -85,7 +85,7 @@ templ DualSelectInput(componentSettings DualSelectInputSettings) {
 		{{ inputType = InputTypeText }}
 	}
 	{{ valueInputBandClasses := "-mt-" + sizeTokens.LegendBand + " !pt-" + sizeTokens.LegendBand }}
-	{{ valueInputClasses := "peer w-full min-w-0 basis-1/3 bg-neutral-950/50 placeholder:text-neutral-50 placeholder:opacity-80 outline-none focus:outline-none " + fieldRightBorderRadiusClass + " " + fieldTextColorClass + " " + sizeTokens.InputPadding + " " + sizeTokens.TextSize }}
+	{{ valueInputClasses := "[color-scheme:dark] autofill:[-webkit-text-fill-color:#f5f5f5] autofill:[caret-color:#f5f5f5] peer w-full min-w-0 basis-1/3 bg-neutral-950/50 placeholder:text-neutral-50 placeholder:opacity-80 outline-none focus:outline-none " + fieldRightBorderRadiusClass + " " + fieldTextColorClass + " " + sizeTokens.InputPadding + " " + sizeTokens.TextSize }}
 	{{ valueStateIsEmptyExpression := "" }}
 	if componentSettings.ValueTwoWayStatePath != "" {
 		{{ valueStateIsEmptyExpression = statePathEmptyExpressionBuilder(componentSettings.ValueTwoWayStatePath) }}

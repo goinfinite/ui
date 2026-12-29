@@ -51,7 +51,7 @@ templ TextArea(componentSettings TextAreaSettings) {
 	{{ labelAccessibleNameExpression := statePathFallbackExpressionBuilder(componentSettings.LabelOneWayStatePath, componentSettings.Label) }}
 	<!-- TextArea -->
 	<fieldset
-		class="bg-neutral-50/7.5 relative -mt-2 first:mt-0 w-full rounded border border-neutral-50/5 transition-colors autofill:bg-neutral-50/20 focus-within:border-neutral-50/30 hover:border-neutral-50/30"
+		class="bg-neutral-50/7.5 relative -mt-2 first:mt-0 w-full rounded border border-neutral-50/5 transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30"
 		if componentSettings.TwoWayStatePath != "" {
 			:class={ `!` + componentSettings.TwoWayStatePath + ` && 'mt-0'` }
 		}
@@ -70,10 +70,11 @@ templ TextArea(componentSettings TextAreaSettings) {
 			}
 		</legend>
 		{{ textAreaHasHintTooltip := shouldRenderInputHintTooltip(componentSettings.HintDisplay, componentSettings.HintValue, componentSettings.HintStatePath) }}
-		{{ textAreaClasses := "placeholder:opacity-80" }}
+		{{ textAreaPlaceholderClasses := "placeholder:opacity-80" }}
 		if componentSettings.TwoWayStatePath == "" && componentSettings.Value == "" {
-			{{ textAreaClasses = "placeholder:opacity-0" }}
+			{{ textAreaPlaceholderClasses = "placeholder:opacity-0" }}
 		}
+		{{ textAreaClasses := "[color-scheme:dark] autofill:[-webkit-text-fill-color:#f5f5f5] autofill:[caret-color:#f5f5f5] " + textAreaPlaceholderClasses }}
 		{{ textAreaHeightClasses := "h-36" }}
 		{{ textAreaExpandedHeightClasses := "h-108" }}
 		{{ textAreaFontClasses := "text-base" }}

@@ -172,7 +172,7 @@ templ InputField(componentSettings InputFieldSettings) {
 	{{ hasHintTooltip := shouldRenderInputHintTooltip(componentSettings.HintDisplay, componentSettings.HintValue, componentSettings.HintStatePath) }}
 	<div class="flex w-full flex-col">
 		<fieldset
-			class={ "bg-neutral-50/7.5 relative -mt-" + sizeTokens.LabelOffset + " w-full min-w-0 rounded border border-neutral-50/5 transition-colors autofill:bg-neutral-50/20 focus-within:border-neutral-50/30 hover:border-neutral-50/30" }
+			class={ "bg-neutral-50/7.5 relative -mt-" + sizeTokens.LabelOffset + " w-full min-w-0 rounded border border-neutral-50/5 transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30" }
 			if len(fieldsetClassEntries) > 0 {
 				:class={ "{" + strings.Join(fieldsetClassEntries, ", ") + "}" }
 			}
@@ -222,7 +222,7 @@ templ InputField(componentSettings InputFieldSettings) {
 						<i class={ "ph-bold text-neutral-400 " + componentSettings.IconLeft + " " + sizeTokens.LeftPadding + " " + sizeTokens.TextSize } aria-hidden="true"></i>
 					</span>
 				}
-				{{ inputClasses := "w-full min-w-0 bg-transparent placeholder:text-neutral-50 placeholder:opacity-80 outline-none focus:outline-none peer " + sizeTokens.InputPadding + " " + sizeTokens.TextSize }}
+				{{ inputClasses := "[color-scheme:dark] autofill:[-webkit-text-fill-color:#f5f5f5] autofill:[caret-color:#f5f5f5] w-full min-w-0 bg-transparent placeholder:text-neutral-50 placeholder:opacity-80 outline-none focus:outline-none peer " + sizeTokens.InputPadding + " " + sizeTokens.TextSize }}
 				if componentSettings.IconLeft != "" {
 					{{ inputClasses += " pl-1" }}
 				}

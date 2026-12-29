@@ -66,6 +66,27 @@ func TestTextAreaRendersFirstChildMarginReset(t *testing.T) {
 	}
 }
 
+func TestTextAreaRendersAutofillStyling(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := TextArea(TextAreaSettings{
+		InputName: "description",
+		Label:     "Description",
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("TextAreaRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	for _, expectedFragment := range []string{
+		`class="[color-scheme:dark] `,
+		`autofill:[-webkit-text-fill-color:#f5f5f5]`,
+		`autofill:[caret-color:#f5f5f5]`,
+	} {
+		if !strings.Contains(renderedHtml, expectedFragment) {
+			testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedFragment)
+		}
+	}
+}
+
 func TestTextAreaRendersLabelStatePath(testingHandle *testing.T) {
 	var buffer bytes.Buffer
 	renderErr := TextArea(TextAreaSettings{

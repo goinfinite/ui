@@ -974,8 +974,8 @@ func DateTimePicker(componentSettings DateTimePickerSettings) templ.Component {
 		placeholderColorClass := "placeholder:" + uiToolset.TextColorClassResolver(componentSettings.Style.PlaceholderColor, "text-neutral-50/60")
 		textCaseClass := uiToolset.TextCaseClassResolver(componentSettings.TextCase)
 		labelAccessibleNameExpression := statePathFallbackExpressionBuilder(componentSettings.LabelOneWayStatePath, componentSettings.Label)
-		inputClasses := "w-full min-w-0 flex-1 bg-transparent outline-none focus:outline-none " + sizeTokens.InputPadding + " " + textColorClass + " " + placeholderColorClass
-		rangeInputClasses := "w-full min-w-0 flex-1 bg-transparent outline-none focus:outline-none " + textColorClass + " " + placeholderColorClass
+		inputClasses := "[color-scheme:dark] autofill:[-webkit-text-fill-color:#f5f5f5] autofill:[caret-color:#f5f5f5] w-full min-w-0 flex-1 bg-transparent outline-none focus:outline-none " + sizeTokens.InputPadding + " " + textColorClass + " " + placeholderColorClass
+		rangeInputClasses := "[color-scheme:dark] autofill:[-webkit-text-fill-color:#f5f5f5] autofill:[caret-color:#f5f5f5] w-full min-w-0 flex-1 bg-transparent outline-none focus:outline-none " + textColorClass + " " + placeholderColorClass
 		if textCaseClass != "" {
 			inputClasses += " " + textCaseClass + " placeholder:" + textCaseClass
 			rangeInputClasses += " " + textCaseClass + " placeholder:" + textCaseClass
@@ -1054,7 +1054,7 @@ func DateTimePicker(componentSettings DateTimePickerSettings) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var30 = []any{fieldBackgroundClass + " relative -mt-" + sizeTokens.LabelOffset + " w-full min-w-0 " + fieldRadiusClass + " border " + fieldBorderClass + " transition-colors autofill:bg-neutral-50/20 focus-within:border-neutral-50/30 hover:border-neutral-50/30"}
+			var templ_7745c5c3_Var30 = []any{fieldBackgroundClass + " relative -mt-" + sizeTokens.LabelOffset + " w-full min-w-0 " + fieldRadiusClass + " border " + fieldBorderClass + " transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30"}
 			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var30...)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err

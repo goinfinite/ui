@@ -51,6 +51,28 @@ func TestInputFieldRendersPlaceholderStyling(t *testing.T) {
 	}
 }
 
+func TestInputFieldRendersAutofillStyling(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := InputField(InputFieldSettings{
+		InputType: InputTypeText,
+		InputName: "name",
+		Label:     "Name",
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("InputFieldRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	for _, expectedFragment := range []string{
+		`class="[color-scheme:dark] `,
+		`autofill:[-webkit-text-fill-color:#f5f5f5]`,
+		`autofill:[caret-color:#f5f5f5]`,
+	} {
+		if !strings.Contains(renderedHtml, expectedFragment) {
+			testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedFragment)
+		}
+	}
+}
+
 func TestInputFieldRendersInvalidStateBinding(t *testing.T) {
 	var buffer bytes.Buffer
 	renderErr := InputField(InputFieldSettings{

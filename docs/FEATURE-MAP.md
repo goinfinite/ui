@@ -14,6 +14,17 @@ Single-line text input with configurable type (text, email, number, date, passwo
 
 ---
 
+## Form Autofill Styling
+
+Form text inputs and textareas keep a dark field surface and light text while Chrome autofills them.
+
+**Flow:**
+
+1. `src/form/inputField.templ`, `src/form/textArea.templ`, `src/form/dateTimePicker.templ`, `src/form/dualSelectInput.templ`, `src/form/searchableSelectInput.templ` — Apply the `[color-scheme:dark]` and `autofill:` UnoCSS utility classes directly to the real input or textarea
+2. `tests/ui/specs/form/inputAutofill.spec.js` — Forced Chromium autofill check for every text field family
+
+---
+
 ## Password Input
 
 Password field with a reveal toggle, an optional random password generator, an optional strength meter, and a Caps Lock hint. The meter shows a percentage bar plus a criteria checklist that updates as the user types. The hint shows below the field while it has focus and Caps Lock is on.

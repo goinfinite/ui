@@ -1,6 +1,6 @@
 # Form
 
-The form package collects user input: text, choices, numbers, files, and switches. Each component binds to Alpine.js state. A field shows its label as a floating legend. Part of [Infinite UI](../../README.md).
+The form package collects user input: text, choices, numbers, files, and switches. Each component binds to Alpine.js state. A field shows its label as a floating legend. Autofilled text inputs and textareas keep the dark field surface and light text. Part of [Infinite UI](../../README.md).
 
 Each labelled component takes `TextCase` with a `uiToolset.TextCase*` value: `TextCaseNone` (the default), `TextCaseLower`, `TextCaseUpper`, or `TextCaseCapitalize`. It changes the label and, where present, the placeholder.
 
