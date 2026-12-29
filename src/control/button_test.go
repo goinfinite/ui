@@ -105,11 +105,21 @@ func TestButtonRendersActionDisplay(test *testing.T) {
 				Label: "Save", IsSubmit: true, ShouldTrackAction: true,
 			},
 			expectedFragments: []string{
-				`class="contents"`,
+				`class="w-fit"`,
 				`buttonState({&#34;idle&#34;:&#34;&#34;,&#34;pending&#34;:&#34;ph-spinner animate-spin&#34;,&#34;succeeded&#34;:&#34;ph-check-circle&#34;,&#34;failed&#34;:&#34;ph-warning-circle&#34;},true,0)`,
 				`:disabled="isActionPending(false)"`,
 				`:aria-busy="isActionPending(false)"`,
 				`x-text="actionLabelResolver(&#34;Save&#34;, &#34;Save&#34;, &#34;Save&#34;, &#34;Save&#34;, false)"`,
+			},
+		},
+		{
+			name: "FullWidthTrackedActionWrapperSpansTheContainer",
+			settings: ButtonSettings{
+				Label: "Save", IsFullWidth: true, IsSubmit: true,
+				ShouldTrackAction: true,
+			},
+			expectedFragments: []string{
+				`<div class="w-full"`,
 			},
 		},
 		{

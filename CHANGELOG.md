@@ -22,6 +22,8 @@ fix: keep progress tooltip wrapper width
 test: cover load more, match patterns, progress tooltips, dense alerts, and number range bounds and tick labels
 test: cover password tooltips, numeric-zero input values, and modal dropdown positioning
 fix: name modal dialogs and their action buttons, and align demo records and chart labels
+chore: upgrade Go to 1.27.5, templ to 0.3.1118, and module and test dependencies
+fix: give action-state buttons a real wrapper box and let repeatable fieldsets scroll horizontally
 docs: add a FilterBar match-pattern demo with a live refresh URL preview
 docs: update the readmes, contexts, feature map, and demo page
 

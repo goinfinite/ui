@@ -2,10 +2,11 @@ import { defineConfig } from "@playwright/test";
 
 const demoUrl = process.env.DEMO_URL || "http://localhost:8377";
 
-// Lightpanda stacks the DOM without layout, so the demo sits at large document
-// coordinates. Playwright refuses to click an element outside the viewport,
-// and a 100,000 pixel viewport still left demo elements outside it.
-const lightpandaClickableViewport = { width: 1280, height: 10_000_000 };
+// Lightpanda stacks the DOM without full layout, so the demo sits at large
+// document coordinates. Playwright refuses to click an element outside the
+// viewport. A tall, wide viewport keeps demo columns and wide tables reachable,
+// while staying narrow enough for Lightpanda's wrapped flex rows to lay out.
+const lightpandaClickableViewport = { width: 1520, height: 10_000_000 };
 
 const realEngineDiagnostics = {
   screenshot: "only-on-failure",

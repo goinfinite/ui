@@ -233,6 +233,7 @@ func TestMultiColumnRepeatableFieldsetRender(t *testing.T) {
 	}
 	renderedHtml := buffer.String()
 	expectedFragments := []string{
+		`class="w-full overflow-x-auto"`,
 		`x-for="(row, rowIndex) in contactRows" :key="rowKeyResolver(row)"`,
 		`:class="{&#39;mt-0&#39;: (row[&#34;name&#34;] === &#39;&#39; || row[&#34;name&#34;] === null || row[&#34;name&#34;] === undefined), &#39;!border-red-500&#39;: columnIsInvalid(row, &#34;name&#34;)}"`,
 		`x-model:value="row[&#34;name&#34;]"`,
@@ -389,7 +390,7 @@ func TestMultiColumnRepeatableFieldsetRenderBulkEdit(t *testing.T) {
 	}
 	renderedHtml := buffer.String()
 	expectedFragments := []string{
-		`x-show="!isBulkEditing"`,
+		`<div class="w-full overflow-x-auto" x-show="!isBulkEditing">`,
 		`x-show="isBulkEditing"`,
 		`toggleBulkEdit(contactRows)`,
 		`replaceRowsFromBulkText(contactRows, $event.target.value)`,

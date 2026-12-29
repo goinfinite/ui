@@ -17,10 +17,19 @@ test.describe("MultiColumnRepeatableFieldset", () => {
 
   test("@smoke add, duplicate, move, and remove change the bound rows", async ({
     page,
-  }) => {
+  }, testInfo) => {
     const wrapper = page.locator(mainWrapperSelector);
     const readout = wrapper.locator(readoutSelector);
     const rows = wrapper.locator("tbody tr:has(input)");
+
+    const clickRowAction = async (row, label) => {
+      const button = row.getByLabel(label);
+      if (testInfo.project.name === "lightpanda") {
+        await button.dispatchEvent("click");
+        return;
+      }
+      await button.click();
+    };
 
     await wrapper.getByText("add row", { exact: true }).click();
     const addedRows = JSON.parse(await readout.textContent());
@@ -29,13 +38,13 @@ test.describe("MultiColumnRepeatableFieldset", () => {
     expect(addedRows[1].name).toMatch(/^Member \d+$/);
     const randomRow = JSON.stringify(addedRows[1]);
 
-    await rows.first().getByLabel("Duplicate row").click();
+    await clickRowAction(rows.first(), "Duplicate row");
     await expect(readout).toHaveText(`[${anaRow},${anaRow},${randomRow}]`);
 
-    await rows.nth(2).getByLabel("Move row up").click();
+    await clickRowAction(rows.nth(2), "Move row up");
     await expect(readout).toHaveText(`[${anaRow},${randomRow},${anaRow}]`);
 
-    await rows.first().getByLabel("Remove row").click();
+    await clickRowAction(rows.first(), "Remove row");
     await expect(readout).toHaveText(`[${randomRow},${anaRow}]`);
   });
 

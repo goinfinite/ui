@@ -349,77 +349,79 @@ templ MultiColumnRepeatableFieldset(componentSettings MultiColumnRepeatableField
 		class="w-full"
 		x-data={ templ.JSFuncCall("multiColumnRepeatableFieldset", templ.JSExpression(columnMetadataJson), componentSettings.NewRowFunc, templ.JSExpression(bulkEditMetadataJson)) }
 	>
-		<table
-			class="w-full border-collapse text-sm"
+		<div
+			class="w-full overflow-x-auto"
 			if isBulkEditEnabled {
 				x-show="!isBulkEditing"
 			}
 		>
-			<thead>
-				<tr class="border-b border-neutral-50/10 text-left text-xs text-neutral-400">
-					for _, column := range componentSettings.Columns {
-						<th scope="col" class="px-2 py-2 font-medium">
-							@statePathBoundLabelText(column.Label, column.LabelOneWayStatePath)
-						</th>
-					}
-					<th scope="col" class="w-0 px-2 py-2">
-						<span class="sr-only">Row actions</span>
-					</th>
-				</tr>
-			</thead>
-			<tbody>
-				<template x-for={ "(row, rowIndex) in " + statePath } :key="rowKeyResolver(row)">
-					<tr class="border-b border-neutral-50/5">
+			<table class="w-full border-collapse text-sm">
+				<thead>
+					<tr class="border-b border-neutral-50/10 text-left text-xs text-neutral-400">
 						for _, column := range componentSettings.Columns {
-							<td class="px-2 py-2">
-								@multiColumnRepeatableFieldsetCell(column, componentSettings)
-							</td>
+							<th scope="col" class="px-2 py-2 font-medium">
+								@statePathBoundLabelText(column.Label, column.LabelOneWayStatePath)
+							</th>
 						}
-						<td class="w-0 whitespace-nowrap px-2 py-2">
-							<div class="flex items-center justify-end gap-1">
-								<span :class={ "rowIndex === 0 ? 'pointer-events-none opacity-30' : ''" }>
+						<th scope="col" class="w-0 px-2 py-2">
+							<span class="sr-only">Row actions</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<template x-for={ "(row, rowIndex) in " + statePath } :key="rowKeyResolver(row)">
+						<tr class="border-b border-neutral-50/5">
+							for _, column := range componentSettings.Columns {
+								<td class="px-2 py-2">
+									@multiColumnRepeatableFieldsetCell(column, componentSettings)
+								</td>
+							}
+							<td class="w-0 whitespace-nowrap px-2 py-2">
+								<div class="flex items-center justify-end gap-1">
+									<span :class={ "rowIndex === 0 ? 'pointer-events-none opacity-30' : ''" }>
+										@uiControl.Button(uiControl.ButtonSettings{
+											AriaLabel:                 "Move row up",
+											IconLeft:                  "ph-arrow-up",
+											IsDisabledOneWayStatePath: "rowIndex === 0",
+											OnClickFunc:               "moveRow(" + statePath + ", rowIndex, -1)",
+											Size:                      uiControl.ButtonSizeXs,
+										})
+									</span>
+									<span :class={ "rowIndex === " + statePath + ".length - 1 ? 'pointer-events-none opacity-30' : ''" }>
+										@uiControl.Button(uiControl.ButtonSettings{
+											AriaLabel:                 "Move row down",
+											IconLeft:                  "ph-arrow-down",
+											IsDisabledOneWayStatePath: "rowIndex === " + statePath + ".length - 1",
+											OnClickFunc:               "moveRow(" + statePath + ", rowIndex, 1)",
+											Size:                      uiControl.ButtonSizeXs,
+										})
+									</span>
 									@uiControl.Button(uiControl.ButtonSettings{
-										AriaLabel:                 "Move row up",
-										IconLeft:                  "ph-arrow-up",
-										IsDisabledOneWayStatePath: "rowIndex === 0",
-										OnClickFunc:               "moveRow(" + statePath + ", rowIndex, -1)",
-										Size:                      uiControl.ButtonSizeXs,
+										AriaLabel:   "Duplicate row",
+										IconLeft:    "ph-copy",
+										OnClickFunc: "duplicateRow(" + statePath + ", rowIndex)",
+										Size:        uiControl.ButtonSizeXs,
 									})
-								</span>
-								<span :class={ "rowIndex === " + statePath + ".length - 1 ? 'pointer-events-none opacity-30' : ''" }>
 									@uiControl.Button(uiControl.ButtonSettings{
-										AriaLabel:                 "Move row down",
-										IconLeft:                  "ph-arrow-down",
-										IsDisabledOneWayStatePath: "rowIndex === " + statePath + ".length - 1",
-										OnClickFunc:               "moveRow(" + statePath + ", rowIndex, 1)",
-										Size:                      uiControl.ButtonSizeXs,
+										AriaLabel:      "Remove row",
+										IconLeft:       "ph-trash",
+										OnClickFunc:    "removeRow(" + statePath + ", rowIndex)",
+										Size:           uiControl.ButtonSizeXs,
+										TextColor:      "red-400",
+										TextColorHover: "red-300",
 									})
-								</span>
-								@uiControl.Button(uiControl.ButtonSettings{
-									AriaLabel:   "Duplicate row",
-									IconLeft:    "ph-copy",
-									OnClickFunc: "duplicateRow(" + statePath + ", rowIndex)",
-									Size:        uiControl.ButtonSizeXs,
-								})
-								@uiControl.Button(uiControl.ButtonSettings{
-									AriaLabel:      "Remove row",
-									IconLeft:       "ph-trash",
-									OnClickFunc:    "removeRow(" + statePath + ", rowIndex)",
-									Size:           uiControl.ButtonSizeXs,
-									TextColor:      "red-400",
-									TextColorHover: "red-300",
-								})
-							</div>
+								</div>
+							</td>
+						</tr>
+					</template>
+					<tr x-show={ statePath + ".length === 0" }>
+						<td class="px-2 py-3 text-sm text-neutral-500" colspan={ strconv.Itoa(len(componentSettings.Columns) + 1) }>
+							{ emptyStateLabel }
 						</td>
 					</tr>
-				</template>
-				<tr x-show={ statePath + ".length === 0" }>
-					<td class="px-2 py-3 text-sm text-neutral-500" colspan={ strconv.Itoa(len(componentSettings.Columns) + 1) }>
-						{ emptyStateLabel }
-					</td>
-				</tr>
-			</tbody>
-		</table>
+				</tbody>
+			</table>
+		</div>
 		if isBulkEditEnabled {
 			<div
 				x-show="isBulkEditing"

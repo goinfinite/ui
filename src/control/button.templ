@@ -245,6 +245,13 @@ func (componentSettings ButtonSettings) clickExpressionResolver() string {
 	return "trackActionPromise(" + componentSettings.OnClickFunc + ")"
 }
 
+func (componentSettings ButtonSettings) widthClassResolver() string {
+	if componentSettings.IsFullWidth {
+		return "w-full"
+	}
+	return "w-fit"
+}
+
 templ buttonContent(
 	componentSettings ButtonSettings,
 	actionExpressions buttonActionExpressions,
@@ -306,10 +313,7 @@ templ buttonContent(
 }
 
 templ buttonFrame(componentSettings ButtonSettings) {
-	{{ buttonWidth := "w-fit" }}
-	if componentSettings.IsFullWidth {
-		{{ buttonWidth = "w-full" }}
-	}
+	{{ buttonWidth := componentSettings.widthClassResolver() }}
 	{{ hasTooltip := componentSettings.TooltipContent != "" || componentSettings.TooltipContentHtml != nil || componentSettings.TooltipContentOneWayStatePath != "" }}
 	{{ tooltipId := "" }}
 	if hasTooltip {
@@ -586,7 +590,7 @@ templ Button(componentSettings ButtonSettings) {
 	if componentSettings.hasActionDisplay() || componentSettings.hasCountdown() {
 		@buttonAlpineStateOnce.Once()
 		<div
-			class="contents"
+			class={ componentSettings.widthClassResolver() }
 			x-data={ templ.JSFuncCall("buttonState", componentSettings.actionIconsResolver(), componentSettings.isFormAction(), componentSettings.CountdownSeconds) }
 			if componentSettings.CountdownTriggerOneWayStatePath != "" {
 				x-effect={ "restartCountdownOnTrigger(" + componentSettings.CountdownTriggerOneWayStatePath + ")" }
