@@ -1,10 +1,10 @@
 [tools]
 # Production
-go = "1.27.3"
+go = "1.27.5"
 
 # Development
 "npm:@biomejs/biome" = "latest"
-"go:github.com/a-h/templ/cmd/templ" = { version = "0.3.1100", minimum_release_age = "0" }
+"go:github.com/a-h/templ/cmd/templ" = { version = "0.3.1118", minimum_release_age = "0" }
 golangci-lint = "latest"
 staticcheck = "latest"
 "go:golang.org/x/tools/gopls" = "latest"

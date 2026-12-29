@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import yaml from "js-yaml";
+import { load as loadYaml } from "js-yaml";
 
 const levelRank = { fast: 1, standard: 2, exhaustive: 3 };
 const registryPath = fileURLToPath(
@@ -86,7 +86,7 @@ const [command, ...argv] = process.argv.slice(2);
 if (!["list", "select"].includes(command ?? ""))
   fail(`unknown command: ${command}`);
 
-const registry = yaml.load(readFileSync(registryPath, "utf8"));
+const registry = loadYaml(readFileSync(registryPath, "utf8"));
 const filters = parseFilters(argv);
 validateFilters(registry, filters);
 

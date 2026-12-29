@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import yaml from "js-yaml";
+import { load as loadYaml } from "js-yaml";
 
 const results = JSON.parse(
   readFileSync(new URL("../performance-results.json", import.meta.url), "utf8"),
 );
-const budgets = yaml.load(
+const budgets = loadYaml(
   readFileSync(new URL("../golden.yaml", import.meta.url), "utf8"),
 );
 

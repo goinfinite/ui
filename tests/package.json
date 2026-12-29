@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@axe-core/playwright": "4.11.0",
-    "@playwright/test": "1.56.1",
-    "js-yaml": "4.3.2"
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "js-yaml": "5.6.1"
   },
   "overrides": {
-    "playwright-core": "1.56.1"
+    "playwright-core": "1.66.1"
   }
 }
