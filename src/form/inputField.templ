@@ -27,6 +27,24 @@ const (
 	InputFieldSizeXl string = "xl"
 )
 
+const inputFieldAutofillSyncAnimationName string = "ui-input-field-autofill-start"
+
+const inputFieldAutofillSyncClassName string = "ui-input-field-autofill-sync"
+
+const inputFieldAutofillSyncStyle string = "<style type=\"text/css\">" +
+	"@keyframes " + inputFieldAutofillSyncAnimationName +
+	"{0%{opacity:1}100%{opacity:1}}" +
+	"." + inputFieldAutofillSyncClassName + ":-webkit-autofill{" +
+	"animation-name:" + inputFieldAutofillSyncAnimationName +
+	";animation-duration:0.01ms}" +
+	"." + inputFieldAutofillSyncClassName + ":autofill{" +
+	"animation-name:" + inputFieldAutofillSyncAnimationName +
+	";animation-duration:0.01ms}</style>"
+
+var inputFieldAutofillSyncStyleOnce = templ.NewOnceHandle(
+	templ.WithComponent(templ.Raw(inputFieldAutofillSyncStyle)),
+)
+
 type inputFieldSizeTokens struct {
 	AffixPadding   string
 	InputPadding   string
@@ -143,6 +161,9 @@ func notchedFieldActionOverlapClassesResolver(legendTextSizeClass string) string
 
 templ InputField(componentSettings InputFieldSettings) {
 	<!-- InputField -->
+	if componentSettings.TwoWayStatePath != "" {
+		@inputFieldAutofillSyncStyleOnce.Once()
+	}
 	{{ sizeTokens := inputFieldSizeTokensResolver(componentSettings.Size) }}
 	{{ textCaseClass := uiToolset.TextCaseClassResolver(componentSettings.TextCase) }}
 	{{ labelAccessibleNameExpression := statePathFallbackExpressionBuilder(componentSettings.LabelOneWayStatePath, componentSettings.Label) }}
@@ -234,6 +255,9 @@ templ InputField(componentSettings InputFieldSettings) {
 				} else {
 					{{ inputClasses += " text-neutral-100" }}
 				}
+				if componentSettings.TwoWayStatePath != "" {
+					{{ inputClasses += " " + inputFieldAutofillSyncClassName }}
+				}
 				<input
 					type={ componentSettings.InputType }
 					if componentSettings.InputTypeExpression != "" {
@@ -265,6 +289,7 @@ templ InputField(componentSettings InputFieldSettings) {
 					}
 					if componentSettings.TwoWayStatePath != "" {
 						x-model:value={ componentSettings.TwoWayStatePath }
+						@animationstart="$el.dispatchEvent(new Event('input', { bubbles: true }))"
 					}
 					if componentSettings.Value != "" {
 						value={ componentSettings.Value }

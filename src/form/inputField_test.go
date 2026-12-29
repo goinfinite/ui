@@ -73,6 +73,57 @@ func TestInputFieldRendersAutofillStyling(testingHandle *testing.T) {
 	}
 }
 
+func TestInputFieldRendersAutofillStateSyncBinding(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := InputField(InputFieldSettings{
+		InputType:       InputTypeText,
+		InputName:       "email",
+		Label:           "Email",
+		TwoWayStatePath: "email",
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("InputFieldRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	for _, expectedFragment := range []string{
+		`@keyframes ` + inputFieldAutofillSyncAnimationName,
+		`.` + inputFieldAutofillSyncClassName + `:-webkit-autofill`,
+		`.` + inputFieldAutofillSyncClassName + `:autofill`,
+		`@animationstart=`,
+		inputFieldAutofillSyncAnimationName,
+		`dispatchEvent(new Event('input', { bubbles: true }))`,
+		` ` + inputFieldAutofillSyncClassName + `"`,
+	} {
+		if !strings.Contains(renderedHtml, expectedFragment) {
+			testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedFragment)
+		}
+	}
+}
+
+func TestInputFieldOmitsAutofillStateSyncWithoutStatePath(
+	testingHandle *testing.T,
+) {
+	var buffer bytes.Buffer
+	renderErr := InputField(InputFieldSettings{
+		InputType: InputTypeText,
+		InputName: "email",
+		Label:     "Email",
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("InputFieldRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	for _, unexpectedFragment := range []string{
+		inputFieldAutofillSyncAnimationName,
+		inputFieldAutofillSyncClassName,
+		`@animationstart=`,
+	} {
+		if strings.Contains(renderedHtml, unexpectedFragment) {
+			testingHandle.Errorf("RenderedHtmlContainsFragment: %q", unexpectedFragment)
+		}
+	}
+}
+
 func TestInputFieldRendersInvalidStateBinding(t *testing.T) {
 	var buffer bytes.Buffer
 	renderErr := InputField(InputFieldSettings{
