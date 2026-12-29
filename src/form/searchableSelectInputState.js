@@ -67,7 +67,7 @@ UiToolset.RegisterAlpineState(() => {
 
     get filteredItems() {
       const filterText = this.userInput.trim().toLowerCase();
-      if (filterText === "") {
+      if (!this.isUserSearching || filterText === "") {
         return this.config.items;
       }
       return this.config.items.filter((item) => {

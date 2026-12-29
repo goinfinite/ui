@@ -70,7 +70,7 @@ func TestSearchableSelectInputSelectionExpressionBuilders(t *testing.T) {
 			),
 			expected: "if (userInput.trim() !== '') { countries = countries" +
 				".includes(userInput.trim()) ? countries : [...countries," +
-				" userInput.trim()] } userInput = ''",
+				" userInput.trim()] } userInput = ''; isUserSearching = false",
 		},
 		{
 			name: "tag remove",

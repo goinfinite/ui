@@ -160,7 +160,7 @@ func searchableSelectInputCustomValueAddExpressionBuilder(
 	return "if (userInput.trim() !== '') { " + statePath + " = " +
 		statePath + ".includes(userInput.trim()) ? " + statePath +
 		" : [..." + statePath + ", userInput.trim()] } userInput = ''" +
-		onChangeSuffix
+		"; isUserSearching = false" + onChangeSuffix
 }
 
 func searchableSelectInputTagRemoveExpressionBuilder(

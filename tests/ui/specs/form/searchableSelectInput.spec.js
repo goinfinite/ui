@@ -42,6 +42,41 @@ test.describe("SearchableSelectInput", () => {
     await expect(mainCombobox(page)).toHaveValue("");
   });
 
+  test("@smoke reopening a selected single select shows every option", async ({
+    page,
+  }) => {
+    await mainCombobox(page).click();
+
+    const listbox = mainListbox(page);
+    await expect(listbox.getByRole("option", { name: "Brazil" })).toBeVisible();
+    await expect(
+      listbox.getByRole("option", { name: "Argentina" }),
+    ).toBeVisible();
+  });
+
+  test("a bound value change while searching restores every option", async ({
+    page,
+  }) => {
+    const combobox = mainCombobox(page);
+    await combobox.click();
+    await combobox.fill("can");
+
+    const listbox = mainListbox(page);
+    await expect(listbox.getByRole("option", { name: "Canada" })).toBeVisible();
+    await expect(
+      listbox.getByRole("option", { name: "Argentina" }),
+    ).toBeHidden();
+
+    await combobox.evaluate((element) => {
+      window.Alpine.$data(element.closest("[x-data]")).country = "Chile";
+    });
+
+    await expect(combobox).toHaveValue("Chile");
+    await expect(
+      listbox.getByRole("option", { name: "Argentina" }),
+    ).toBeVisible();
+  });
+
   test("no matches row appears for an unmatched query", async ({ page }) => {
     const combobox = mainCombobox(page);
     await combobox.click();

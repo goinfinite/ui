@@ -1308,7 +1308,7 @@ func SearchableSelectInput(componentSettings SearchableSelectInputSettings) temp
 		}
 		initExpression := ""
 		if !componentSettings.IsMultiSelect {
-			initExpression = "$watch('" + componentSettings.TwoWayStatePath + "', (value) => { userInput = optionLabelResolver(value) }); userInput = optionLabelResolver(" + componentSettings.TwoWayStatePath + " ?? '')"
+			initExpression = "$watch('" + componentSettings.TwoWayStatePath + "', (value) => { userInput = optionLabelResolver(value); isUserSearching = false }); userInput = optionLabelResolver(" + componentSettings.TwoWayStatePath + " ?? '')"
 		}
 		shellSettings := searchableSelectInputShellSettings{
 			Label:                             componentSettings.Label,
