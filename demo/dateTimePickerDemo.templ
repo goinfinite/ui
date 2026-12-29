@@ -115,7 +115,7 @@ templ DateTimePickerBoundsExample() {
 		"Locale drives the format and the week start. MinValue and MaxValue disable the days outside the bounds.",
 		"/form/dateTimePicker.templ", boundsUsage,
 	) {
-		<div x-data="{appointmentDate: ''}" class="flex flex-col gap-3">
+		<div x-data="{appointmentDate: '2026-10-16'}" class="flex flex-col gap-3">
 			@uiForm.DateTimePicker(uiForm.DateTimePickerSettings{
 				Label:           "Appointment",
 				Locale:          "pt-BR",
