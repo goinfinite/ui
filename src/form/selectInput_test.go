@@ -88,7 +88,7 @@ func TestSelectInputEmptyStateCheckExpressionBuilder(t *testing.T) {
 		{
 			name:      "single select checks explicit empty values",
 			statePath: "selectedRole",
-			expected:  "(selectedRole === null || selectedRole === undefined || selectedRole === '')",
+			expected:  "(selectedRole === '' || selectedRole === null || selectedRole === undefined)",
 		},
 		{
 			name:          "multi select checks its length",
@@ -442,7 +442,7 @@ func TestSelectInputRendersInvalidStateBinding(t *testing.T) {
 	}
 	renderedHtml := buffer.String()
 	expectedFragments := []string{
-		`:class="{&#39;mt-0&#39;: (roleValue === null || roleValue === undefined || roleValue === &#39;&#39;), &#39;!border-red-500&#39;: roleIsInvalid}"`,
+		`:class="{&#39;mt-0&#39;: (roleValue === &#39;&#39; || roleValue === null || roleValue === undefined), &#39;!border-red-500&#39;: roleIsInvalid}"`,
 		`:aria-invalid="roleIsInvalid"`,
 	}
 	for _, expectedFragment := range expectedFragments {

@@ -36,7 +36,8 @@ func selectDropdownMaxVisibleOptionsStyle(
 	return "max-height: " + strconv.FormatFloat(maxHeightRem, 'f', -1, 64) + "rem"
 }
 
-func selectDropdownSurfaceClassesResolver(
+func selectDropdownSurfaceClassesBuilder(
+	positioningClasses, overflowClasses,
 	dropdownBackgroundColor, dropdownBorderColor, dropdownBorderRadius,
 	dropdownMinHeightClass, dropdownMaxHeightClass string,
 ) string {
@@ -52,10 +53,21 @@ func selectDropdownSurfaceClassesResolver(
 	dropdownHeightClasses := selectDropdownHeightClassesResolver(
 		dropdownMinHeightClass, dropdownMaxHeightClass,
 	)
-	return "absolute left-0 z-20 w-full overflow-auto " +
+	return positioningClasses + " " + overflowClasses + " " +
 		dropdownBorderRadiusClass + " border " + dropdownBorderClass +
 		" shadow-lg hover:border-neutral-50/30 " +
 		dropdownHeightClasses + " " + dropdownBackgroundClass
+}
+
+func selectDropdownSurfaceClassesResolver(
+	dropdownBackgroundColor, dropdownBorderColor, dropdownBorderRadius,
+	dropdownMinHeightClass, dropdownMaxHeightClass string,
+) string {
+	return selectDropdownSurfaceClassesBuilder(
+		"fixed z-20", "overflow-auto",
+		dropdownBackgroundColor, dropdownBorderColor, dropdownBorderRadius,
+		dropdownMinHeightClass, dropdownMaxHeightClass,
+	)
 }
 
 func selectLabelValueOptionValuesResolver(

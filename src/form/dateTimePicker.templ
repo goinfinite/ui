@@ -279,15 +279,14 @@ func dateTimePickerWritebackExpressionBuilder(componentSettings DateTimePickerSe
 }
 
 func dateTimePickerPopoverClassesResolver(componentStyle DateTimePickerStyle) string {
-	dropdownSurfaceClasses := selectDropdownSurfaceClassesResolver(
+	dropdownSurfaceClasses := selectDropdownSurfaceClassesBuilder(
+		"absolute left-0 z-20 w-full", "overflow-visible",
 		componentStyle.CalendarBackgroundColor,
 		componentStyle.CalendarBorderColor,
 		componentStyle.CalendarBorderRadius,
 		"", "max-h-none",
 	)
-	return strings.Replace(
-		dropdownSurfaceClasses, "overflow-auto", "overflow-visible", 1,
-	) + " top-full mt-1 p-3"
+	return dropdownSurfaceClasses + " top-full mt-1 p-3"
 }
 
 func dateTimePickerDoneButtonSizeResolver(size string) string {
@@ -315,7 +314,7 @@ func dateTimePickerCalendarButtonSettingsResolver(
 	buttonSettings := inputActionButtonSettingsResolver(
 		componentSettings.Size, componentSettings.CalendarButtonStyle,
 		"Toggle date picker", "ph-calendar-blank", "togglePopover()",
-		"toggle the calendar",
+		"toggle the calendar", inputActionButtonAppearance{},
 	)
 	buttonSettings.AriaExpandedOneWayStatePath = "isOpen"
 	if componentSettings.Style.CalendarButtonIconColor != "" {

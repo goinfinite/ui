@@ -45,14 +45,21 @@ templ CronScheduleSizesExample() {
 		"Size takes an InputFieldSize constant and scales the label, the trigger, the five fields, and the preview together.",
 		"/form/cronSchedule.templ", sizesUsage,
 	) {
-		<div class="flex w-full max-w-lg flex-col gap-3" x-data="{schedule: '0 0 * * *'}">
+		<div
+			class="flex w-full max-w-lg flex-col gap-3"
+			x-data="{scheduleSm: '0 0 * * *', scheduleLg: '0 0 * * *'}"
+		>
 			for _, inputSize := range []string{
 				uiForm.InputFieldSizeSm,
 				uiForm.InputFieldSizeLg,
 			} {
+				{{ statePath := "scheduleSm" }}
+				if inputSize == uiForm.InputFieldSizeLg {
+					{{ statePath = "scheduleLg" }}
+				}
 				@uiForm.CronSchedule(uiForm.CronScheduleSettings{
 					Label:           "Cron Schedule (" + inputSize + ")",
-					TwoWayStatePath: "schedule",
+					TwoWayStatePath: statePath,
 					Size:            inputSize,
 				})
 			}

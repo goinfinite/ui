@@ -5,7 +5,6 @@ UiToolset.RegisterAlpineState(() => {
     options: [],
     selectedValue: "",
     isOpen: false,
-    openUpward: false,
 
     init() {
       if (!this.optionsScriptId) {

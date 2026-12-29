@@ -80,3 +80,107 @@ func TestRangeSliderThumbAriaLabelExpression(testingHandle *testing.T) {
 		})
 	}
 }
+
+func TestRangeSliderRendersTrackTickLabels(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := RangeSlider(RangeSliderSettings{
+		ThumbValueTwoWayStatePath: "quota",
+		TrackStartValue:           "0",
+		TrackEndValue:             "100",
+		Track: RangeSliderTrackSettings{
+			TicksEnabled: true,
+			TickStep:     "10",
+			TickLabels: []RangeSliderTrackTickLabelSettings{
+				{Value: "10", Label: "small apps"},
+				{Value: "50", Label: "big apps"},
+				{Value: "100", Label: "heavy apps"},
+			},
+		},
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("RangeSliderRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	for _, expectedFragment := range []string{
+		`data-ui-range-slider-track-tick-label`,
+		`small apps`,
+		`big apps`,
+		`heavy apps`,
+		`Number(&#34;10&#34;) - Number(trackStartValue)`,
+	} {
+		if !strings.Contains(renderedHtml, expectedFragment) {
+			testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedFragment)
+		}
+	}
+}
+
+func TestRangeSliderTickLabelOffsetAccountsForBottomContent(testingHandle *testing.T) {
+	testCases := []struct {
+		name                string
+		settings            RangeSliderSettings
+		expectedOffsetRem   float64
+		expectedOffsetClass string
+	}{
+		{
+			name: "no bottom content uses default offset",
+			settings: RangeSliderSettings{
+				Track: RangeSliderTrackSettings{
+					TickLabels: []RangeSliderTrackTickLabelSettings{{Value: "50", Label: "half"}},
+				},
+			},
+			expectedOffsetRem:   0.375,
+			expectedOffsetClass: "top-full mt-1.5",
+		},
+		{
+			name: "bottom bounds label with icon clears the icon",
+			settings: RangeSliderSettings{
+				Size: RangeSliderSizeXl,
+				Track: RangeSliderTrackSettings{
+					StartValueLabelEnabled:  true,
+					StartValueLabelPosition: RangeSliderTrackValueLabelPositionBottom,
+					StartValueLabelIcon:     "ph-arrow-left",
+					TickLabels:              []RangeSliderTrackTickLabelSettings{{Value: "0", Label: "start"}},
+				},
+			},
+			expectedOffsetRem:   2.25,
+			expectedOffsetClass: "top-full mt-[2.25rem]",
+		},
+		{
+			name: "bottom value bubble clears the bubble",
+			settings: RangeSliderSettings{
+				Size: RangeSliderSizeMd,
+				Thumb: RangeSliderThumbSettings{
+					ValueBubbleEnabled:  true,
+					ValueBubblePosition: RangeSliderThumbValueBubblePositionBottom,
+				},
+				Track: RangeSliderTrackSettings{
+					TickLabels: []RangeSliderTrackTickLabelSettings{{Value: "50", Label: "half"}},
+				},
+			},
+			expectedOffsetRem:   2.5,
+			expectedOffsetClass: "top-full mt-[2.5rem]",
+		},
+	}
+	for _, testCase := range testCases {
+		testingHandle.Run(testCase.name, func(testingHandle *testing.T) {
+			actualOffset := rangeSliderBottomTickLabelOffsetRemResolver(testCase.settings)
+			if actualOffset != testCase.expectedOffsetRem {
+				testingHandle.Errorf(
+					"TickLabelOffsetMismatch: got %v, want %v",
+					actualOffset, testCase.expectedOffsetRem,
+				)
+			}
+			var buffer bytes.Buffer
+			renderErr := RangeSlider(testCase.settings).Render(context.Background(), &buffer)
+			if renderErr != nil {
+				testingHandle.Fatalf("RangeSliderRenderFailed: %v", renderErr)
+			}
+			if !strings.Contains(buffer.String(), testCase.expectedOffsetClass) {
+				testingHandle.Errorf(
+					"RenderedHtmlMissingOffsetClass: %q",
+					testCase.expectedOffsetClass,
+				)
+			}
+		})
+	}
+}

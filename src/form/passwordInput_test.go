@@ -162,6 +162,70 @@ func TestPasswordInputRendersActionsAndStrengthMeter(testingHandle *testing.T) {
 	}
 }
 
+func TestPasswordInputRendersActionTooltipBackgroundColor(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := PasswordInput(PasswordInputSettings{
+		InputName:                          "password",
+		Label:                              "Password",
+		TwoWayStatePath:                    "password",
+		ShouldShowGenerateButton:           true,
+		ActionButtonTooltipBackgroundColor: "ez-300",
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("PasswordInputRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	if strings.Count(renderedHtml, "bg-ez-300") != 2 {
+		testingHandle.Errorf(
+			"RenderedHtmlActionTooltipBackgroundCount = %d, want 2",
+			strings.Count(renderedHtml, "bg-ez-300"),
+		)
+	}
+	if strings.Contains(renderedHtml, "bg-neutral-800/95") {
+		testingHandle.Error("RenderedHtmlKeepsDefaultTooltipBackground")
+	}
+}
+
+func TestPasswordInputRendersCustomActionButtons(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := PasswordInput(PasswordInputSettings{
+		InputName:                          "password",
+		Label:                              "Password",
+		TwoWayStatePath:                    "password",
+		ShouldShowGenerateButton:           true,
+		ActionButtonBackgroundColor:        "primary-600",
+		ActionButtonBackgroundColorHover:   "primary-500",
+		ActionButtonRingColor:              "primary-300",
+		ActionButtonRingColorHover:         "primary-200",
+		ActionButtonRingThickness:          uiToolset.RingThicknessSm,
+		ActionButtonTextColor:              "neutral-50",
+		ActionButtonTextColorHover:         "neutral-50",
+		ActionButtonShowPasswordIcon:       "ph-lock-key",
+		ActionButtonHidePasswordIcon:       "ph-lock-key-open",
+		ActionButtonGeneratePasswordIcon:   "ph-magic-wand",
+		ActionButtonTooltipBackgroundColor: "primary-900",
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("PasswordInputRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	for _, expectedFragment := range []string{
+		"bg-primary-600",
+		"hover:bg-primary-500",
+		"ring-1.5 ring-primary-300",
+		"hover:ring-primary-200",
+		"text-neutral-50",
+		"ph-lock-key",
+		"ph-lock-key-open",
+		"ph-magic-wand",
+		"bg-primary-900",
+	} {
+		if !strings.Contains(renderedHtml, expectedFragment) {
+			testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedFragment)
+		}
+	}
+}
+
 func TestPasswordInputRendersCapsLockWarningSettings(t *testing.T) {
 	var buffer bytes.Buffer
 	renderErr := PasswordInput(PasswordInputSettings{

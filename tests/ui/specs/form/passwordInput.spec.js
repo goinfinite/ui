@@ -178,3 +178,45 @@ test.describe("PasswordInput", () => {
     expect(meterWidth).toBe("100%");
   });
 });
+
+test.describe("PasswordInput action button styles and tooltip color", () => {
+  test("@browser action button colors, icons, and tooltip background reach both buttons", async ({
+    page,
+  }) => {
+    await page.goto(`/index.html#${section.slice(1)}`);
+    await page.waitForFunction(() => window.Alpine !== undefined);
+    const panel = await openExamplePanel(page, section, "Action Button Styles");
+    const inputField = panel.locator(
+      'fieldset:has(input[name="tooltipActionPassword"])',
+    );
+    const revealButton = inputField.getByRole("button", {
+      name: "Show password",
+    });
+    const generateButton = inputField.getByRole("button", {
+      name: "Generate random password",
+    });
+    const revealTooltipId = await revealButton.getAttribute("aria-describedby");
+    const generateTooltipId =
+      await generateButton.getAttribute("aria-describedby");
+    await expect(page.locator(`#${revealTooltipId}`)).toHaveClass(
+      /bg-primary-900/,
+    );
+    await expect(page.locator(`#${generateTooltipId}`)).toHaveClass(
+      /bg-primary-900/,
+    );
+
+    const customFieldset = panel.locator(
+      'fieldset:has(input[name="customActionPassword"])',
+    );
+    const customReveal = customFieldset.locator("button").first();
+    const customGenerate = customFieldset.getByRole("button", {
+      name: "Generate random password",
+    });
+    await expect(customReveal).toHaveClass(/bg-primary-600/);
+    await expect(customReveal).toHaveClass(/ring-1.5 ring-primary-300/);
+    await expect(customReveal.locator("i.ph-lock-key")).toBeVisible();
+    await customReveal.click();
+    await expect(customReveal.locator("i.ph-lock-key-open")).toBeVisible();
+    await expect(customGenerate.locator("i.ph-magic-wand")).toBeVisible();
+  });
+});

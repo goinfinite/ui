@@ -88,7 +88,7 @@ templ DualSelectInput(componentSettings DualSelectInputSettings) {
 	{{ valueInputClasses := "peer w-full min-w-0 basis-1/3 bg-neutral-950/50 placeholder:text-neutral-50 placeholder:opacity-80 outline-none focus:outline-none " + fieldRightBorderRadiusClass + " " + fieldTextColorClass + " " + sizeTokens.InputPadding + " " + sizeTokens.TextSize }}
 	{{ valueStateIsEmptyExpression := "" }}
 	if componentSettings.ValueTwoWayStatePath != "" {
-		{{ valueStateIsEmptyExpression = "!" + componentSettings.ValueTwoWayStatePath }}
+		{{ valueStateIsEmptyExpression = statePathEmptyExpressionBuilder(componentSettings.ValueTwoWayStatePath) }}
 	}
 	if valueStateIsEmptyExpression == "" {
 		{{ valueInputClasses += " " + valueInputBandClasses }}
@@ -184,7 +184,7 @@ templ DualSelectInput(componentSettings DualSelectInputSettings) {
 				<ul
 					x-ref="selectDropdown"
 					class={ dropdownClasses }
-					:class={ "openUpward ? 'bottom-full mb-1' : 'top-full mt-1'" }
+					:style="selectDropdownPositionStyle"
 					x-show="isOpen"
 					x-transition
 					@keydown.arrow-down.prevent="focusAdjacentOption(1)"
@@ -249,7 +249,7 @@ templ DualSelectInput(componentSettings DualSelectInputSettings) {
 					}
 					class={ valueInputClasses }
 					if valueStateIsEmptyExpression != "" {
-						:class={ "{" + "'!pt-" + sizeTokens.LabelOffset + "': " + valueStateIsEmptyExpression + ", '" + valueInputBandClasses + "': " + componentSettings.ValueTwoWayStatePath + "}" }
+						:class={ "{" + "'!pt-" + sizeTokens.LabelOffset + "': " + valueStateIsEmptyExpression + ", '" + valueInputBandClasses + "': !(" + valueStateIsEmptyExpression + ")}" }
 					}
 				/>
 			</div>

@@ -77,3 +77,45 @@ test.describe("InputField", () => {
     }
   });
 });
+
+test.describe("InputField numeric zero", () => {
+  test("@browser a numeric-zero bound value keeps the floating legend visible", async ({
+    page,
+  }) => {
+    await page.goto("/index.html#input-field-demo");
+    await page.waitForFunction(() => window.Alpine !== undefined);
+    const panel = await openExamplePanel(page, inputFieldSection, "Labels");
+    const input = panel.locator('input[name="runtimeField"]');
+    await panel.evaluate((panelElement) => {
+      const inputElement = panelElement.querySelector(
+        'input[name="runtimeField"]',
+      );
+      const state = window.Alpine.$data(inputElement.closest("[x-data]"));
+      state.fieldValue = 0;
+    });
+    const legend = panel.locator(
+      'fieldset:has(input[name="runtimeField"]) legend',
+    );
+    await expect(input).toHaveValue("0");
+    await expect(legend).toBeVisible();
+    await expect(legend).toHaveText("Admin Username");
+  });
+});
+
+test.describe("InputField numeric-zero demo", () => {
+  test("@smoke the Number Constraints example shows the numeric-zero legend", async ({
+    page,
+  }) => {
+    await page.goto("/index.html#input-field-demo");
+    await page.waitForFunction(() => window.Alpine !== undefined);
+    const panel = await openExamplePanel(
+      page,
+      inputFieldSection,
+      "Number Constraints",
+    );
+    const fieldset = panel.locator('fieldset:has(input[name="numericZero"])');
+    await expect(fieldset.locator("input")).toHaveValue("0");
+    await expect(fieldset.locator("legend")).toBeVisible();
+    await expect(fieldset.locator("legend")).toContainText("Numeric zero");
+  });
+});

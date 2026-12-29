@@ -381,7 +381,7 @@ templ RangeSliderStepsTicksExample() {
 	}}
 	@DemoExampleCard(
 		"Steps & Ticks",
-		"TrackSteps snaps the thumb to increments. Track.TicksEnabled draws tick marks every Track.TickStep.",
+		"TrackSteps snaps the thumb to increments. Track.TicksEnabled draws tick marks every Track.TickStep. Track.TickLabels adds text labels below the track at each configured value.",
 		"/control/rangeSlider.templ", stepsUsage,
 	) {
 		<div class="flex flex-col gap-3" x-data="{sliderValue: 50}">
@@ -403,6 +403,23 @@ templ RangeSliderStepsTicksExample() {
 				},
 				Track: uiControl.RangeSliderTrackSettings{
 					TicksEnabled: true,
+				},
+			})
+			@uiControl.RangeSlider(uiControl.RangeSliderSettings{
+				ThumbValueTwoWayStatePath: "sliderValue",
+				TrackStartValue:           "0",
+				TrackEndValue:             "100",
+				Thumb: uiControl.RangeSliderThumbSettings{
+					AriaLabel: "Labeled ticks",
+				},
+				Track: uiControl.RangeSliderTrackSettings{
+					TicksEnabled: true,
+					TickStep:     "25",
+					TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+						{Value: "10", Label: "small"},
+						{Value: "50", Label: "medium"},
+						{Value: "100", Label: "large"},
+					},
 				},
 			})
 		</div>

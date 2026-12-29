@@ -36,17 +36,23 @@ type NumberRangeInputFieldSettings struct {
 	TwoWayStatePath      string
 
 	// OptionalFields
-	InputId             string
-	IsRequired          bool
-	IsValueLabelsHidden bool
-	Max                 string
-	Min                 string
-	Size                string
-	SliderDisplay       string
-	Step                string
-	Thumb               uiControl.RangeSliderThumbSettings
-	Track               uiControl.RangeSliderTrackSettings
-	UnitSuffix          string
+	InputId                 string
+	InputMax                string
+	InputMin                string
+	InputStep               string
+	InputTwoWayStatePath    string
+	IsRequired              bool
+	IsValueLabelsHidden     bool
+	Max                     string
+	Min                     string
+	ShouldSyncSliderOnInput bool
+	Size                    string
+	SliderDisplay           string
+	SliderTwoWayStatePath   string
+	Step                    string
+	Thumb                   uiControl.RangeSliderThumbSettings
+	Track                   uiControl.RangeSliderTrackSettings
+	UnitSuffix              string
 }
 
 type numberRangeBounds struct {
@@ -69,7 +75,35 @@ func (componentSettings NumberRangeInputFieldSettings) boundsResolver() numberRa
 	return rangeBounds
 }
 
-func numberRangeBox(rangeSettings NumberRangeInputFieldSettings) templ.Component {
+func (componentSettings NumberRangeInputFieldSettings) inputBoundsResolver() numberRangeBounds {
+	inputBounds := componentSettings.boundsResolver()
+	if componentSettings.InputMin != "" {
+		inputBounds.Min = componentSettings.InputMin
+	}
+	if componentSettings.InputMax != "" {
+		inputBounds.Max = componentSettings.InputMax
+	}
+	if componentSettings.InputStep != "" {
+		inputBounds.Step = componentSettings.InputStep
+	}
+	return inputBounds
+}
+
+func (componentSettings NumberRangeInputFieldSettings) inputStatePathResolver() string {
+	if componentSettings.InputTwoWayStatePath != "" {
+		return componentSettings.InputTwoWayStatePath
+	}
+	return componentSettings.TwoWayStatePath
+}
+
+func (componentSettings NumberRangeInputFieldSettings) sliderStatePathResolver() string {
+	if componentSettings.SliderTwoWayStatePath != "" {
+		return componentSettings.SliderTwoWayStatePath
+	}
+	return componentSettings.TwoWayStatePath
+}
+
+func numberRangeBox(rangeSettings NumberRangeInputFieldSettings, inputStatePath string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -86,51 +120,35 @@ func numberRangeBox(rangeSettings NumberRangeInputFieldSettings) templ.Component
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		rangeBounds := rangeSettings.boundsResolver()
+		inputBounds := rangeSettings.inputBoundsResolver()
 		templ_7745c5c3_Err = numberRangeInputFieldAlpineStateOnce.Once().Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"w-full\" x-data=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"w-full\" @change=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var2 string
-		templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.JSFuncCall("numberRangeInputField", rangeBounds.Min, rangeBounds.Max, rangeBounds.Step)).Resolve(ctx)
+		templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression(inputStatePath + " = commitNumberRangeTypedValue(" + inputStatePath + ")").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 68, Col: 104}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 102, Col: 85}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var2)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" x-effect=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		var templ_7745c5c3_Var3 string
-		templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression("syncNumberRangeTypedValue(" + rangeSettings.TwoWayStatePath + ")").Resolve(ctx)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 69, Col: 79}
+		if rangeSettings.ShouldSyncSliderOnInput {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " @input=\"syncNumberRangeSliderFromTypedValue()\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" @change=\"")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		var templ_7745c5c3_Var4 string
-		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(rangeSettings.TwoWayStatePath + " = commitNumberRangeTypedValue(" + rangeSettings.TwoWayStatePath + ")").Resolve(ctx)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 70, Col: 115}
-		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, ">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -142,9 +160,9 @@ func numberRangeBox(rangeSettings NumberRangeInputFieldSettings) templ.Component
 			TwoWayStatePath:      "numberRangeTypedValue",
 			AffixRightValue:      rangeSettings.UnitSuffix,
 			InputId:              rangeSettings.InputId,
-			InputNumberMin:       rangeBounds.Min,
-			InputNumberMax:       rangeBounds.Max,
-			InputNumberStep:      rangeBounds.Step,
+			InputNumberMin:       inputBounds.Min,
+			InputNumberMax:       inputBounds.Max,
+			InputNumberStep:      inputBounds.Step,
 			IsRequired:           rangeSettings.IsRequired,
 			Size:                 rangeSettings.Size,
 		}).Render(ctx, templ_7745c5c3_Buffer)
@@ -192,7 +210,7 @@ func numberRangeSlider(rangeSettings NumberRangeInputFieldSettings) templ.Compon
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		rangeBounds := rangeSettings.boundsResolver()
+		sliderBounds := rangeSettings.boundsResolver()
 		thumbSettings := rangeSettings.Thumb
 		if thumbSettings.AriaLabel == "" {
 			thumbSettings.AriaLabel = rangeSettings.Label
@@ -208,10 +226,10 @@ func numberRangeSlider(rangeSettings NumberRangeInputFieldSettings) templ.Compon
 			Size:                      rangeSettings.Size,
 			Thumb:                     thumbSettings,
 			Track:                     rangeSettings.sliderTrackResolver(),
-			ThumbValueTwoWayStatePath: rangeSettings.TwoWayStatePath,
-			TrackStartValue:           rangeBounds.Min,
-			TrackEndValue:             rangeBounds.Max,
-			TrackSteps:                rangeBounds.Step,
+			ThumbValueTwoWayStatePath: "numberRangeSliderValue",
+			TrackStartValue:           sliderBounds.Min,
+			TrackEndValue:             sliderBounds.Max,
+			TrackSteps:                sliderBounds.Step,
 		}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
@@ -245,6 +263,10 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
+		inputBounds := componentSettings.inputBoundsResolver()
+		sliderBounds := componentSettings.boundsResolver()
+		inputStatePath := componentSettings.inputStatePathResolver()
+		sliderStatePath := componentSettings.sliderStatePathResolver()
 		boxClasses := "w-1/3 shrink-0"
 		sliderClasses := "flex min-w-0 grow items-center"
 		switch componentSettings.SliderDisplay {
@@ -254,7 +276,33 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 			boxClasses = "w-full shrink-0 @sm:w-1/3"
 			sliderClasses = "hidden min-w-0 grow items-center @sm:flex"
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<div class=\"@container w-full\"><div class=\"flex w-full flex-row items-center gap-4\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<div class=\"@container w-full\" x-data=\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var5 string
+		templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.JSFuncCall("numberRangeInputField", inputBounds.Min, inputBounds.Max, inputBounds.Step, sliderBounds.Min, sliderBounds.Max, sliderBounds.Step, inputStatePath, sliderStatePath, componentSettings.ShouldSyncSliderOnInput)).Resolve(ctx)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 179, Col: 235}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "\" x-effect=\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var6 string
+		templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression("syncNumberRangeInputFromPath(" + inputStatePath + ")").Resolve(ctx)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 180, Col: 67}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "\"><div class=\"flex w-full flex-row items-center gap-4\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -262,7 +310,7 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 			templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
 			templ_7745c5c3_Buffer := templ.GetBuffer()
 			var templ_7745c5c3_ElementScripts []templ.ComponentScript
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<div class=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<div class=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -280,7 +328,7 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -294,15 +342,15 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 			}
 			templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, ">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, ">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = numberRangeBox(componentSettings).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = numberRangeBox(componentSettings, inputStatePath).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -311,7 +359,7 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 				templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
 				templ_7745c5c3_Buffer := templ.GetBuffer()
 				var templ_7745c5c3_ElementScripts []templ.ComponentScript
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<div class=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<div class=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -329,7 +377,7 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -343,7 +391,7 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 				}
 				templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, ">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, ">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -351,12 +399,12 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

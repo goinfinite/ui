@@ -150,9 +150,13 @@ templ InputField(componentSettings InputFieldSettings) {
 	if textCaseClass != "" {
 		{{ legendClasses += " " + textCaseClass }}
 	}
+	{{ statePathEmptyExpression := "" }}
+	if componentSettings.TwoWayStatePath != "" {
+		{{ statePathEmptyExpression = statePathEmptyExpressionBuilder(componentSettings.TwoWayStatePath) }}
+	}
 	{{ fieldsetClassEntries := make([]string, 0, 2) }}
 	if componentSettings.TwoWayStatePath != "" {
-		{{ fieldsetClassEntries = append(fieldsetClassEntries, "'mt-0': !"+componentSettings.TwoWayStatePath) }}
+		{{ fieldsetClassEntries = append(fieldsetClassEntries, "'mt-0': "+statePathEmptyExpression) }}
 	}
 	if componentSettings.IsInvalidOneWayStatePath != "" {
 		{{ fieldsetClassEntries = append(fieldsetClassEntries, "'!border-red-500': "+componentSettings.IsInvalidOneWayStatePath) }}
@@ -162,7 +166,7 @@ templ InputField(componentSettings InputFieldSettings) {
 		componentSettings.IsRequired {
 		{{ actionOverlapExpression = strconv.Quote(notchedFieldActionOverlapClassesResolver(sizeTokens.LegendTextSize)) }}
 		if componentSettings.TwoWayStatePath != "" {
-			{{ actionOverlapExpression = componentSettings.TwoWayStatePath + " && " + actionOverlapExpression }}
+			{{ actionOverlapExpression = "!" + statePathEmptyExpression + " && " + actionOverlapExpression }}
 		}
 	}
 	{{ hasHintTooltip := shouldRenderInputHintTooltip(componentSettings.HintDisplay, componentSettings.HintValue, componentSettings.HintStatePath) }}
@@ -176,7 +180,7 @@ templ InputField(componentSettings InputFieldSettings) {
 			<legend
 				class={ legendClasses }
 				if componentSettings.TwoWayStatePath != "" {
-					:class={ `!` + componentSettings.TwoWayStatePath + ` && 'hidden'` }
+					:class={ statePathEmptyExpression + ` && 'hidden'` }
 				}
 			>
 				@statePathBoundLabelText(componentSettings.Label, componentSettings.LabelOneWayStatePath)
@@ -197,7 +201,7 @@ templ InputField(componentSettings InputFieldSettings) {
 							style={ "width:" + strconv.FormatUint(uint64(componentSettings.AffixLeftWidthPercent), 10) + "%" }
 						}
 						if componentSettings.TwoWayStatePath != "" {
-							:class={ componentSettings.TwoWayStatePath + ` && '-mt-` + sizeTokens.LabelOffset + `'` }
+							:class={ "!" + statePathEmptyExpression + " && '-mt-" + sizeTokens.LabelOffset + "'" }
 						}
 						if componentSettings.AffixLeftStatePath != "" {
 							x-text={ componentSettings.AffixLeftStatePath }
@@ -276,7 +280,7 @@ templ InputField(componentSettings InputFieldSettings) {
 					}
 					class={ inputClasses }
 					if componentSettings.TwoWayStatePath != "" {
-						:class={ `!` + componentSettings.TwoWayStatePath + ` && 'pt-` + sizeTokens.LabelOffset + `'` }
+						:class={ statePathEmptyExpression + ` && 'pt-` + sizeTokens.LabelOffset + `'` }
 					}
 					if componentSettings.IsReadOnly {
 						readonly
@@ -294,7 +298,7 @@ templ InputField(componentSettings InputFieldSettings) {
 							style={ "width:" + strconv.FormatUint(uint64(componentSettings.AffixRightWidthPercent), 10) + "%" }
 						}
 						if componentSettings.TwoWayStatePath != "" {
-							:class={ componentSettings.TwoWayStatePath + ` && '-mt-` + sizeTokens.LabelOffset + `'` }
+							:class={ "!" + statePathEmptyExpression + " && '-mt-" + sizeTokens.LabelOffset + "'" }
 						}
 						if componentSettings.AffixRightStatePath != "" {
 							x-text={ componentSettings.AffixRightStatePath }

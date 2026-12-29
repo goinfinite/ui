@@ -211,7 +211,71 @@ templ NumberRangeInputFieldDemo() {
 		@DemoAdvancedExamples("number-range-input-field-demo", []uiDisplay.AccordionItemSettings{
 			{Title: "Slider Display", Icon: "ph-arrows-in-line-horizontal", Content: NumberRangeInputFieldSliderDisplayExample()},
 			{Title: "Slider Appearance", Icon: "ph-palette", Content: NumberRangeInputFieldSliderAppearanceExample()},
+			{Title: "Separate Bounds & Live Sync", Icon: "ph-arrows-out-line-horizontal", Content: NumberRangeInputFieldSeparateBoundsExample()},
 			{Title: "Sizes", Icon: "ph-ruler", Content: NumberRangeInputFieldSizesExample()},
 		})
 	</div>
+}
+
+templ NumberRangeInputFieldSeparateBoundsExample() {
+	{{
+		separateBoundsUsage := `@uiForm.NumberRangeInputField(uiForm.NumberRangeInputFieldSettings{
+	InputName:       "cpuQuota",
+	Label:           "CPU Quota",
+	TwoWayStatePath: "cpuQuota",
+
+	// OptionalFields
+	Min:                     "0",
+	Max:                     "128",
+	Step:                    "0.5",
+	InputMin:                "0",
+	InputMax:                "256",
+	InputStep:               "1",
+	SliderTwoWayStatePath:   "cpuQuotaSlider",
+	ShouldSyncSliderOnInput: true,
+	Track: uiControl.RangeSliderTrackSettings{
+		TicksEnabled: true,
+		TickStep:     "10",
+		TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+			{Value: "10", Label: "small apps"},
+			{Value: "64", Label: "big apps"},
+			{Value: "100", Label: "heavy apps"},
+		},
+	},
+})`
+	}}
+	@DemoExampleCard(
+		"Separate Bounds & Live Sync",
+		"InputMin, InputMax, and InputStep bound the number box on their own; Min, Max, and Step bound the slider. Typing above the slider max keeps the input value and clamps only the slider. ShouldSyncSliderOnInput moves the slider on every keystroke while the commit still waits for change. TickLabels adds text labels below the track.",
+		"/form/numberRangeInputField.templ", separateBoundsUsage,
+	) {
+		<div class="flex flex-col gap-4" x-data="{cpuQuota: 64, cpuQuotaSlider: 64}">
+			@uiForm.NumberRangeInputField(uiForm.NumberRangeInputFieldSettings{
+				InputName:               "cpuQuotaSeparate",
+				Label:                   "CPU Quota",
+				TwoWayStatePath:         "cpuQuota",
+				Min:                     "0",
+				Max:                     "128",
+				Step:                    "0.5",
+				InputMin:                "0",
+				InputMax:                "256",
+				InputStep:               "1",
+				SliderTwoWayStatePath:   "cpuQuotaSlider",
+				ShouldSyncSliderOnInput: true,
+				Track: uiControl.RangeSliderTrackSettings{
+					TicksEnabled: true,
+					TickStep:     "10",
+					TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+						{Value: "10", Label: "small apps"},
+						{Value: "64", Label: "big apps"},
+						{Value: "100", Label: "heavy apps"},
+					},
+				},
+			})
+			<p class={ DemoLiveStateClasses }>
+				cpuQuota: <span x-text="cpuQuota"></span>,
+				cpuQuotaSlider: <span x-text="cpuQuotaSlider"></span>
+			</p>
+		</div>
+	}
 }

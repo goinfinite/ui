@@ -14,9 +14,9 @@ UiToolset.RegisterAlpineState(() => {
   };
 
   Alpine.data("searchableSelectInput", (configScriptId) => ({
+    ...UiToolset.SelectDropdown.controller,
     config: { ...searchableSelectInputDefaultConfig },
     isOpen: false,
-    openUpward: false,
     userInput: "",
     isUserSearching: false,
     selectedLabelCache: new Map(),
@@ -50,20 +50,15 @@ UiToolset.RegisterAlpineState(() => {
 
     destroy() {
       clearTimeout(this.remoteDebounceTimer);
+      this.detachSelectDropdownViewportListeners();
     },
 
     openDropdown() {
-      this.isOpen = true;
-      this.$nextTick(() => {
-        this.openUpward = UiToolset.SelectDropdown.openUpwardResolver(
-          this.$refs.searchableSelectTrigger,
-          this.$refs.searchableSelectDropdown,
-        );
-      });
+      this.showDropdownWithViewportPositioning();
     },
 
     closeDropdown() {
-      this.isOpen = false;
+      this.hideDropdownWithViewportPositioning();
     },
 
     get isRemote() {
@@ -134,6 +129,7 @@ UiToolset.RegisterAlpineState(() => {
 
     onInputChanged() {
       this.isUserSearching = this.userInput.trim() !== "";
+      this.scheduleSelectDropdownPositionUpdate();
       if (!this.isRemote) {
         return;
       }
@@ -184,6 +180,7 @@ UiToolset.RegisterAlpineState(() => {
                 label: String(item.label ?? item.value),
               },
         );
+        this.scheduleSelectDropdownPositionUpdate();
       } catch (error) {
         if (requestId !== this.remoteRequestId) {
           return;

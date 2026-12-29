@@ -1,3 +1,4 @@
+import { openExamplePanel } from "../../examplePanel.js";
 import { expect, test } from "../../fixture.js";
 
 const numberRangeSection = "#number-range-input-field-demo";
@@ -63,5 +64,75 @@ test.describe("NumberRangeInputField", () => {
 
     await expect(page.locator(cpuQuotaState)).toHaveText("cpuQuota: 110");
     await expect(page.locator(cpuQuotaBox)).toHaveValue("110");
+  });
+});
+
+test.describe("NumberRangeInputField separate bounds", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(`/index.html${numberRangeSection}`);
+  });
+
+  test("@smoke separate input and slider bounds keep the input value above the slider max", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(
+      page,
+      numberRangeSection,
+      "Separate Bounds & Live Sync",
+    );
+    const input = panel.locator('input[name="cpuQuotaSeparate"]');
+    const slider = panel.locator("input[type=range]");
+    const readout = panel.locator("p", { hasText: "cpuQuota:" });
+
+    await expect(readout).toContainText("cpuQuota: 64");
+    await expect(readout).toContainText("cpuQuotaSlider: 64");
+
+    await input.fill("256");
+    await input.dispatchEvent("change");
+
+    await expect(readout).toContainText("cpuQuota: 256");
+    await expect(readout).toContainText("cpuQuotaSlider: 128");
+    await expect(slider).toHaveValue("128");
+    await expect(input).toHaveValue("256");
+  });
+
+  test("@browser live sync follows typed input before the change commit", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(
+      page,
+      numberRangeSection,
+      "Separate Bounds & Live Sync",
+    );
+    const input = panel.locator('input[name="cpuQuotaSeparate"]');
+    const slider = panel.locator("input[type=range]");
+    const readout = panel.locator("p", { hasText: "cpuQuota:" });
+
+    await input.fill("64");
+    await input.dispatchEvent("change");
+    await expect(readout).toContainText("cpuQuota: 64");
+    await expect(slider).toHaveValue("64");
+
+    await input.fill("20");
+    await expect(slider).toHaveValue("20");
+    await expect(readout).toContainText("cpuQuota: 64");
+
+    await input.dispatchEvent("change");
+    await expect(readout).toContainText("cpuQuota: 20");
+  });
+
+  test("@smoke tick labels render their text below the track", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(
+      page,
+      numberRangeSection,
+      "Separate Bounds & Live Sync",
+    );
+    const labels = panel.locator("[data-ui-range-slider-track-tick-label]");
+    await expect(labels).toHaveCount(3);
+    await expect(labels.nth(0)).toHaveText("small apps");
+    await expect(labels.nth(1)).toHaveText("big apps");
+    await expect(labels.nth(2)).toHaveText("heavy apps");
   });
 });

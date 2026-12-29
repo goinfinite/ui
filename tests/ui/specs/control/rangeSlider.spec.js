@@ -33,7 +33,11 @@ async function dragThumb(page, slider, index, deltaX) {
 }
 
 function tickMarksOf(slider) {
-  return trackOf(slider).locator('div[aria-hidden="true"] > span');
+  return trackOf(slider).locator("[data-ui-range-slider-track-tick-mark]");
+}
+
+function tickLabelsOf(slider) {
+  return trackOf(slider).locator("[data-ui-range-slider-track-tick-label]");
 }
 
 async function writeExternalState(page, values) {
@@ -259,6 +263,36 @@ test.describe("RangeSlider", () => {
     await expect(
       tickMarksOf(sliderByLabel(page, "Ticks every step")),
     ).toHaveCount(6);
+  });
+
+  test("@browser @control tick labels render below the track at their values", async ({
+    page,
+  }) => {
+    await openExamplePanel(page, sliderSection, "Steps & Ticks");
+    const slider = sliderByLabel(page, "Labeled ticks");
+    const labels = tickLabelsOf(slider);
+    await expect(labels).toHaveCount(3);
+    await expect(labels.nth(0)).toHaveText("small");
+    await expect(labels.nth(1)).toHaveText("medium");
+    await expect(labels.nth(2)).toHaveText("large");
+    const trackBox = await trackOf(slider).boundingBox();
+    const smallBox = await labels.nth(0).boundingBox();
+    const mediumBox = await labels.nth(1).boundingBox();
+    const largeBox = await labels.nth(2).boundingBox();
+    expect(smallBox.y).toBeGreaterThan(trackBox.y + trackBox.height);
+    expect(
+      Math.abs(
+        smallBox.x + smallBox.width / 2 - (trackBox.x + trackBox.width * 0.1),
+      ),
+    ).toBeLessThanOrEqual(2);
+    expect(
+      Math.abs(
+        mediumBox.x + mediumBox.width / 2 - (trackBox.x + trackBox.width * 0.5),
+      ),
+    ).toBeLessThanOrEqual(2);
+    expect(
+      Math.abs(largeBox.x + largeBox.width / 2 - (trackBox.x + trackBox.width)),
+    ).toBeLessThanOrEqual(2);
   });
 
   test("@browser @control hovering the track previews the value under the pointer", async ({

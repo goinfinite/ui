@@ -3,7 +3,6 @@ UiToolset.RegisterAlpineState(() => {
     ...UiToolset.SelectDropdown.controller,
     labelValueOptionsScriptId: labelValueOptionsScriptId || "",
     isOpen: false,
-    openUpward: false,
     selectedValue: "",
     selectedItems: [],
 

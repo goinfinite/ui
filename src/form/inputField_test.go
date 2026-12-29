@@ -65,7 +65,7 @@ func TestInputFieldRendersInvalidStateBinding(t *testing.T) {
 	}
 	renderedHtml := buffer.String()
 	expectedFragments := []string{
-		`:class="{&#39;mt-0&#39;: !fieldValue, &#39;!border-red-500&#39;: fieldIsInvalid}"`,
+		`:class="{&#39;mt-0&#39;: (fieldValue === &#39;&#39; || fieldValue === null || fieldValue === undefined), &#39;!border-red-500&#39;: fieldIsInvalid}"`,
 		`:aria-invalid="fieldIsInvalid"`,
 	}
 	for _, expectedFragment := range expectedFragments {
@@ -97,6 +97,39 @@ func TestInputFieldRendersLabelStatePath(testingHandle *testing.T) {
 		if !strings.Contains(renderedHtml, expectedFragment) {
 			testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedFragment)
 		}
+	}
+}
+
+func TestInputFieldRendersExplicitEmptyValueChecks(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := InputField(InputFieldSettings{
+		InputType:       InputTypeNumber,
+		InputName:       "memory",
+		Label:           "RAM Memory (GiB)",
+		TwoWayStatePath: "memoryValue",
+		AffixLeftValue:  "left",
+		AffixRightValue: "right",
+		IconLeft:        "ph-search",
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("InputFieldRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	emptyExpression := `(memoryValue === &#39;&#39; || memoryValue === null || memoryValue === undefined)`
+	expectedFragments := []string{
+		`:class="{&#39;mt-0&#39;: ` + emptyExpression + `}"`,
+		`:class="` + emptyExpression + ` &amp;&amp; &#39;hidden&#39;"`,
+		`:class="` + emptyExpression + ` &amp;&amp; &#39;pt-1.5&#39;"`,
+		`:class="!` + emptyExpression + ` &amp;&amp; &#39;-mt-1.5&#39;"`,
+		`:class="!` + emptyExpression + ` &amp;&amp; &#34;-mt-[calc(0.75rem/2-1px)]&#34;"`,
+	}
+	for _, expectedFragment := range expectedFragments {
+		if !strings.Contains(renderedHtml, expectedFragment) {
+			testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedFragment)
+		}
+	}
+	if strings.Contains(renderedHtml, "!memoryValue") {
+		testingHandle.Error("RenderedHtmlMustNotUseTruthinessForEmptyState")
 	}
 }
 

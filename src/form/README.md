@@ -105,6 +105,7 @@ A single-line input with a floating label, optional affixes, and an optional hin
 - `InputType` takes a `uiForm.InputType*` constant. `InputTypeExpression` sets the type from an Alpine expression and replaces `InputType`, for example `"isPasswordVisible ? 'text' : 'password'"`.
 - `IconLeft` shows a Phosphor icon before the input, for example `"ph-magnifying-glass"`.
 - `LabelOneWayStatePath` renders the legend, the placeholder, and the accessible name from an Alpine path. `Label` remains the static fallback.
+- The floating legend and spacing treat only an empty string, `null`, or `undefined` as empty. A numeric `0` counts as a filled value, so the legend stays visible.
 - An affix shows a static value (`AffixLeftValue`, `AffixRightValue`) or a state path (`AffixLeftStatePath`, `AffixRightStatePath`). `AffixLeftWidthPercent` and `AffixRightWidthPercent` fix the affix width, for example `25`.
 - `AffixRightComponent` renders a templ component at the right edge. `PasswordInput` uses it for its buttons.
 - A number input takes `InputNumberMin`, `InputNumberMax`, and `InputNumberStep`.
@@ -198,14 +199,15 @@ A number box and a slider on one state path. The user types the value or drags i
 })
 ```
 
-- `Min`, `Max`, and `Step` default to `"0"`, `"100"`, and `"1"`. They set the box limits and the slider track.
+- `Min`, `Max`, and `Step` default to `"0"`, `"100"`, and `"1"`. They set the slider track. `InputMin`, `InputMax`, and `InputStep` override the number box bounds and fall back to `Min`, `Max`, and `Step`.
 - `LabelOneWayStatePath` forwards to the number box label and the slider accessible name. `Label` remains the static fallback.
 - The box keeps a draft while the user types, so a partial value does not reach the path.
-- On `change` (blur or Enter), the field keeps the draft between `Min` and `Max`, moves it to the nearest step, and writes a number to the path. An empty or invalid draft returns to the path value.
-- The slider writes the path directly, and the box follows.
+- On `change` (blur or Enter), the field keeps the draft between `InputMin` and `InputMax`, moves it to the nearest `InputStep`, and writes a number to the input path. An empty or invalid draft returns to the path value. The input keeps a value above the slider max, and the slider stays clamped to its own bounds.
+- `InputTwoWayStatePath` and `SliderTwoWayStatePath` split the input and slider bindings when the caller needs separate state. Both default to `TwoWayStatePath`.
+- `ShouldSyncSliderOnInput` moves the slider on every keystroke while the input path waits for the `change` commit. Without it the slider follows on `change`.
 - `UnitSuffix` shows as a right affix. `Size` takes an `InputFieldSize*` constant and scales the box and the slider.
 - `SliderDisplay` takes `NumberRangeInputFieldSliderDisplayAlways` (the default), `NumberRangeInputFieldSliderDisplayResponsive`, or `NumberRangeInputFieldSliderDisplayHidden`. Responsive hides the slider while the field container is narrower than 24rem.
-- `Thumb` and `Track` take the `uiControl.RangeSliderThumbSettings` and `uiControl.RangeSliderTrackSettings` values, so the slider takes every RangeSlider appearance field. The field sets the value, the bounds, the size, and the aria label itself.
+- `Thumb` and `Track` take the `uiControl.RangeSliderThumbSettings` and `uiControl.RangeSliderTrackSettings` values, so the slider takes every RangeSlider appearance field, including `Track.TickLabels`. The field sets the value, the bounds, the size, and the aria label itself.
 - `IsValueLabelsHidden` hides the track end value labels, which show by default.
 - The box submits under `InputName`.
 
@@ -230,7 +232,7 @@ A password field with a reveal button, an optional password generator, and an op
 - While the field has focus and Caps Lock is on, a `Caps Lock is on` line shows below the field. The line clears on focusout. `CapsLockWarningText` replaces the text, `CapsLockWarningTextOneWayStatePath` binds it to Alpine state, `CapsLockWarningTextColor` takes a color token, and `CapsLockWarningTextCase` takes a `uiToolset.TextCase*` value. `ShouldHideCapsLockWarning` removes the warning and its key listeners.
 - The generate button copies the password and shows a toast in the browser language, with English as the fallback. The page must mount `Toast`.
 - The meter shows a bar and a checklist of the enabled criteria. Both update as the user types.
-- The reveal and generate buttons are `uiControl.Button` squares sized to the field, each with a tooltip and an accessible name. `ActionButtonStyle` takes `PasswordInputActionButtonStyleBoxed` (the default) or `PasswordInputActionButtonStylePlain`.
+- The reveal and generate buttons are `uiControl.Button` squares sized to the field, each with a tooltip and an accessible name. `ActionButtonStyle` takes `PasswordInputActionButtonStyleBoxed` (the default) or `PasswordInputActionButtonStylePlain`. `ActionButtonTooltipBackgroundColor` takes a color token for both action tooltips; empty keeps the neutral default. `ActionButtonBackgroundColor`, `ActionButtonBackgroundColorHover`, `ActionButtonRingColor`, `ActionButtonRingColorHover`, `ActionButtonRingThickness`, `ActionButtonTextColor`, and `ActionButtonTextColorHover` restyle both buttons. `ActionButtonShowPasswordIcon`, `ActionButtonHidePasswordIcon`, and `ActionButtonGeneratePasswordIcon` replace the reveal and generate icons; the defaults are `ph-eye`, `ph-eye-slash`, and `ph-binary`.
 - `LabelOneWayStatePath` forwards to the `InputField` label, placeholder, and accessible-name path.
 - `StrengthMeterColor`, `StrengthCriteriaTextColor`, `StrengthCriteriaFulfilledIconColor`, and `StrengthCriteriaUnfulfilledIconColor` take color tokens.
 
@@ -449,6 +451,6 @@ The hint helper that the fields above share. It has no field of its own.
 - `SearchableSelectInput` and `RemoteSearchableSelectInput` share the Alpine state `searchableSelectInput`. Each renders one `templ.JSONScript` config with the options, the flags, and the remote settings.
 - The floating legend collapses while the field is empty, so the label shows as a placeholder.
 - `InputField` hides its empty legend with `display: none`. Chrome keeps scroll space for a zero-size legend, so the opacity collapse of the other fields can cause a false scroll.
-- A dropdown opens upward when the space below cannot hold it. The space ends at the viewport and at each clipping ancestor. When neither side fits, the dropdown uses the larger side. `UiToolset.SelectDropdown.openUpwardResolver` makes this decision for `SelectInput` and the searchable fields.
+- Select dropdowns render in the fixed viewport layer with computed coordinates, so a scrollable modal or clipping ancestor cannot cut them off. They stay anchored to the trigger on scroll and resize, choose above or below by available viewport space, and cap their height to the available space so they stay inside the viewport. `SelectInput`, `DualSelectInput`, `SearchableSelectInput`, and `RemoteSearchableSelectInput` share this positioning controller. `UiToolset.SelectDropdown.openUpwardResolver` remains available as a viewport-only helper for callers that need the open-upward decision alone.
 - `UiToolset.CreateRandomPassword` takes an options object: `length`, `minLength`, `maxLength`, and one `include*` flag for each character class. Without arguments, it returns 16 characters.
 - `InputName` sets the key in a form submission. `InputId` is optional.

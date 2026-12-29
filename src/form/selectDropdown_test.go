@@ -24,7 +24,7 @@ func TestSelectDropdownSurfaceClassesResolver(t *testing.T) {
 	)
 	expectedFragments := []string{
 		"bg-emerald-900", "border-emerald-500/40", "rounded-lg",
-		"min-h-24", "max-h-40", "absolute", "overflow-auto",
+		"min-h-24", "max-h-40", "fixed", "overflow-auto",
 	}
 	for _, expectedFragment := range expectedFragments {
 		if !strings.Contains(customClasses, expectedFragment) {
@@ -33,6 +33,9 @@ func TestSelectDropdownSurfaceClassesResolver(t *testing.T) {
 				expectedFragment, customClasses,
 			)
 		}
+	}
+	if strings.Contains(customClasses, "absolute") {
+		t.Errorf("DropdownClassesMustUseFixedPositioning: %q", customClasses)
 	}
 }
 

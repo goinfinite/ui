@@ -57,10 +57,10 @@ templ InputFieldNumberExample() {
 	}}
 	@DemoExampleCard(
 		"Number Constraints",
-		"InputTypeNumber with InputNumberMin, InputNumberMax, and InputNumberStep bounds the accepted value.",
+		"InputTypeNumber with InputNumberMin, InputNumberMax, and InputNumberStep bounds the accepted value. A numeric zero bound to TwoWayStatePath keeps the floating legend visible.",
 		"/form/inputField.templ", numberUsage,
 	) {
-		<div x-data="{name: ''}">
+		<div class="flex flex-col gap-3" x-data="{name: '', numericZero: 0}">
 			@uiForm.InputField(uiForm.InputFieldSettings{
 				InputType:       uiForm.InputTypeNumber,
 				InputName:       "name",
@@ -70,6 +70,17 @@ templ InputFieldNumberExample() {
 				InputNumberMax:  "100",
 				InputNumberStep: ".1",
 			})
+			<div id="input-field-numeric-zero-demo">
+				@uiForm.InputField(uiForm.InputFieldSettings{
+					InputType:       uiForm.InputTypeNumber,
+					InputName:       "numericZero",
+					Label:           "Numeric zero",
+					TwoWayStatePath: "numericZero",
+					InputNumberMin:  "0",
+					InputNumberMax:  "100",
+					InputNumberStep: "1",
+				})
+			</div>
 		</div>
 	}
 }

@@ -55,6 +55,11 @@ type RangeSliderThumbSettings struct {
 	ValueBubbleTextColor       string
 }
 
+type RangeSliderTrackTickLabelSettings struct {
+	Value string
+	Label string
+}
+
 type RangeSliderTrackSettings struct {
 	// OptionalFields
 	BackgroundColor          string
@@ -73,6 +78,7 @@ type RangeSliderTrackSettings struct {
 	StartValueLabelIcon      string
 	StartValueLabelPosition  string
 	StartValueLabelTextColor string
+	TickLabels               []RangeSliderTrackTickLabelSettings
 	TickStep                 string
 	TicksEnabled             bool
 	TooltipBackgroundColor   string
@@ -100,6 +106,130 @@ type RangeSliderSettings struct {
 	TrackStartValue                string
 	TrackStartValueOneWayStatePath string
 	TrackSteps                     string
+}
+
+
+func rangeSliderBoundsIconHeightRemResolver(size string) float64 {
+	switch size {
+	case RangeSliderSizeXs:
+		return 1.25
+	case RangeSliderSizeSm:
+		return 1.5
+	case RangeSliderSizeLg:
+		return 1.75
+	case RangeSliderSizeXl:
+		return 2.0
+	}
+	return 1.75
+}
+
+func rangeSliderBottomBoundsLabelHeightRemResolver(
+	componentSettings RangeSliderSettings,
+) float64 {
+	startLabelAtBottom := componentSettings.Track.StartValueLabelPosition ==
+		RangeSliderTrackValueLabelPositionBottom &&
+		(componentSettings.Track.StartValueLabelEnabled ||
+			componentSettings.Track.StartValueLabelIcon != "")
+	endLabelAtBottom := componentSettings.Track.EndValueLabelPosition ==
+		RangeSliderTrackValueLabelPositionBottom &&
+		(componentSettings.Track.EndValueLabelEnabled ||
+			componentSettings.Track.EndValueLabelIcon != "")
+	if !startLabelAtBottom && !endLabelAtBottom {
+		return 0
+	}
+	labelHeightRem := 1.0
+	if startLabelAtBottom && componentSettings.Track.StartValueLabelIcon != "" {
+		iconHeightRem := rangeSliderBoundsIconHeightRemResolver(componentSettings.Size)
+		if iconHeightRem > labelHeightRem {
+			labelHeightRem = iconHeightRem
+		}
+	}
+	if endLabelAtBottom && componentSettings.Track.EndValueLabelIcon != "" {
+		iconHeightRem := rangeSliderBoundsIconHeightRemResolver(componentSettings.Size)
+		if iconHeightRem > labelHeightRem {
+			labelHeightRem = iconHeightRem
+		}
+	}
+	return labelHeightRem
+}
+
+func rangeSliderValueBubbleBottomOffsetRemResolver(
+	componentSize, valueBubbleSize string,
+) float64 {
+	valueBubbleOffsetUnitsBySize := map[string]float64{
+		RangeSliderSizeXs: 5.5,
+		RangeSliderSizeSm: 6.5,
+		RangeSliderSizeMd: 7.5,
+		RangeSliderSizeLg: 8.5,
+		RangeSliderSizeXl: 9.5,
+	}
+	if valueBubbleSize != "" {
+		if bubbleOffsetUnits, hasBubbleSize := valueBubbleOffsetUnitsBySize[valueBubbleSize]; hasBubbleSize {
+			return bubbleOffsetUnits * 0.25
+		}
+	}
+	if sizeOffsetUnits, hasSize := valueBubbleOffsetUnitsBySize[componentSize]; hasSize {
+		return sizeOffsetUnits * 0.25
+	}
+	return 7.5 * 0.25
+}
+
+func rangeSliderBottomValueBubbleClearanceRemResolver(
+	componentSettings RangeSliderSettings,
+	thumbSettings RangeSliderThumbSettings,
+) float64 {
+	if !thumbSettings.ValueBubbleEnabled ||
+		thumbSettings.ValueBubblePosition != RangeSliderThumbValueBubblePositionBottom {
+		return 0
+	}
+	thumbHeightRem := 1.125
+	thumbTopOffsetRem := 0.3125
+	trackHeightRem := 0.375
+	switch componentSettings.Size {
+	case RangeSliderSizeXs:
+		thumbHeightRem, thumbTopOffsetRem, trackHeightRem = 0.625, 0.1875, 0.25
+	case RangeSliderSizeSm:
+		thumbHeightRem, thumbTopOffsetRem, trackHeightRem = 0.875, 0.3125, 0.3125
+	case RangeSliderSizeMd:
+		thumbHeightRem, thumbTopOffsetRem, trackHeightRem = 1.125, 0.375, 0.375
+	case RangeSliderSizeLg:
+		thumbHeightRem, thumbTopOffsetRem, trackHeightRem = 1.375, 0.4375, 0.4375
+	case RangeSliderSizeXl:
+		thumbHeightRem, thumbTopOffsetRem, trackHeightRem = 1.625, 0.5, 0.5
+	}
+	thumbBottomBelowTrackRem := thumbHeightRem - thumbTopOffsetRem - trackHeightRem
+	return thumbBottomBelowTrackRem +
+		rangeSliderValueBubbleBottomOffsetRemResolver(
+			componentSettings.Size, thumbSettings.ValueBubbleSize,
+		) + 0.25
+}
+
+func rangeSliderBottomTickLabelOffsetRemResolver(
+	componentSettings RangeSliderSettings,
+) float64 {
+	offsetRem := 0.0
+	boundsLabelHeightRem := rangeSliderBottomBoundsLabelHeightRemResolver(componentSettings)
+	if boundsLabelHeightRem > 0 {
+		offsetRem = boundsLabelHeightRem + 0.25
+	}
+	thumbBubbleClearanceRem := rangeSliderBottomValueBubbleClearanceRemResolver(
+		componentSettings, componentSettings.Thumb,
+	)
+	if thumbBubbleClearanceRem > offsetRem {
+		offsetRem = thumbBubbleClearanceRem
+	}
+	if componentSettings.ThumbDualValueModeEnabled {
+		upperBubbleClearanceRem := rangeSliderBottomValueBubbleClearanceRemResolver(
+			componentSettings, componentSettings.ThumbUpper,
+		)
+		if upperBubbleClearanceRem > offsetRem {
+			offsetRem = upperBubbleClearanceRem
+		}
+	}
+	if offsetRem == 0 && len(componentSettings.Track.TickLabels) > 0 {
+		return 0.375
+	}
+	return offsetRem
 }
 
 func resolveRangeSliderThumbSizeUnit(componentSettings RangeSliderSettings) string {
@@ -442,8 +572,20 @@ templ RangeSlider(componentSettings RangeSliderSettings) {
 	if componentSettings.Thumb.ValueBubbleEnabled || componentSettings.ThumbUpper.ValueBubbleEnabled {
 		{{ mainDivMinHeight = mainDivMinHeight * 3 }}
 	}
+	{{ rootExtraClasses := "" }}
+	{{ tickLabelOffsetClasses := "top-full mt-1.5" }}
+	if len(componentSettings.Track.TickLabels) > 0 {
+		{{ rootExtraClasses = " pb-5" }}
+		{{ tickLabelOffsetRem := rangeSliderBottomTickLabelOffsetRemResolver(componentSettings) }}
+		if tickLabelOffsetRem > 0.375 {
+			{{ tickLabelOffsetRemText := strconv.FormatFloat(tickLabelOffsetRem, 'f', -1, 64) }}
+			{{ rootPaddingRemText := strconv.FormatFloat(tickLabelOffsetRem+1.25, 'f', -1, 64) }}
+			{{ tickLabelOffsetClasses = "top-full mt-[" + tickLabelOffsetRemText + "rem]" }}
+			{{ rootExtraClasses = " pb-[" + rootPaddingRemText + "rem]" }}
+		}
+	}
 	<div
-		class={ "flex w-full flex-col items-center justify-center" + " min-h-" + strconv.Itoa(mainDivMinHeight) }
+		class={ "flex w-full flex-col items-center justify-center" + " min-h-" + strconv.Itoa(mainDivMinHeight) + rootExtraClasses }
 		x-data={ alpineData }
 		x-init={ alpineWatch }
 	>
@@ -634,10 +776,29 @@ templ RangeSlider(componentSettings RangeSliderSettings) {
 						<div aria-hidden="true" class="absolute inset-0">
 							<template x-for="percent in trackTickPercents" :key="percent">
 								<span
+									data-ui-range-slider-track-tick-mark
 									class="absolute top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-neutral-50/50"
 									:style="'left: ' + percent + '%'"
 								></span>
 							</template>
+						</div>
+					}
+					<!-- TrackTickLabels -->
+					if len(componentSettings.Track.TickLabels) > 0 {
+						<div
+							aria-hidden="true"
+							class={ "pointer-events-none absolute inset-x-0 h-4 " + tickLabelOffsetClasses }
+						>
+							for _, tickLabel := range componentSettings.Track.TickLabels {
+								{{ tickPercentExpression := "clampPercent((Number(" + strconv.Quote(tickLabel.Value) + ") - Number(trackStartValue)) / (Number(trackEndValue) - Number(trackStartValue)) * 100)" }}
+								<span
+									data-ui-range-slider-track-tick-label
+									class="absolute -translate-x-1/2 whitespace-nowrap text-xs text-neutral-400"
+									:style={ "'left: ' + " + tickPercentExpression + " + '%'" }
+								>
+									{ tickLabel.Label }
+								</span>
+							}
 						</div>
 					}
 					<!-- TrackTooltip -->

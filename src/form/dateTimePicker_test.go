@@ -97,6 +97,20 @@ func TestDateTimePickerStyleConfigResolver(t *testing.T) {
 	}
 }
 
+func TestDateTimePickerPopoverClassesResolver(testingHandle *testing.T) {
+	popoverClasses := dateTimePickerPopoverClassesResolver(DateTimePickerStyle{})
+	for _, expectedClass := range []string{
+		"absolute", "left-0", "z-20", "w-full", "overflow-visible", "top-full mt-1",
+	} {
+		if !strings.Contains(popoverClasses, expectedClass) {
+			testingHandle.Errorf("PopoverClassesMissing(%q): %q", expectedClass, popoverClasses)
+		}
+	}
+	if strings.Contains(popoverClasses, "fixed") {
+		testingHandle.Errorf("PopoverClassesMustNotUseFixedPositioning: %q", popoverClasses)
+	}
+}
+
 func TestDateTimePickerDoneButtonSizeResolver(t *testing.T) {
 	tests := []struct {
 		size     string

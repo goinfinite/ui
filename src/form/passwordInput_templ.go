@@ -12,6 +12,7 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	_ "embed"
 	"fmt"
+	"strconv"
 	"sync/atomic"
 
 	uiControl "github.com/goinfinite/ui/src/control"
@@ -139,7 +140,18 @@ type PasswordInputSettings struct {
 	Value                                string
 	Size                                 string
 	TextCase                             string
+	ActionButtonBackgroundColor          string
+	ActionButtonBackgroundColorHover     string
+	ActionButtonGeneratePasswordIcon     string
+	ActionButtonHidePasswordIcon         string
+	ActionButtonRingColor                string
+	ActionButtonRingColorHover           string
+	ActionButtonRingThickness            string
+	ActionButtonShowPasswordIcon         string
 	ActionButtonStyle                    string
+	ActionButtonTextColor                string
+	ActionButtonTextColorHover           string
+	ActionButtonTooltipBackgroundColor   string
 	CapsLockWarningText                  string
 	CapsLockWarningTextCase              string
 	CapsLockWarningTextColor             string
@@ -169,7 +181,7 @@ const (
 	PasswordInputActionButtonStylePlain string = InputActionButtonStylePlain
 )
 
-func passwordInputActions(shouldShowGenerateButton bool, passwordStatePath, size, actionButtonStyle string) templ.Component {
+func passwordInputActions(componentSettings PasswordInputSettings) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -186,12 +198,36 @@ func passwordInputActions(shouldShowGenerateButton bool, passwordStatePath, size
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
+		showPasswordIcon := componentSettings.ActionButtonShowPasswordIcon
+		if showPasswordIcon == "" {
+			showPasswordIcon = "ph-eye"
+		}
+		hidePasswordIcon := componentSettings.ActionButtonHidePasswordIcon
+		if hidePasswordIcon == "" {
+			hidePasswordIcon = "ph-eye-slash"
+		}
+		generatePasswordIcon := componentSettings.ActionButtonGeneratePasswordIcon
+		if generatePasswordIcon == "" {
+			generatePasswordIcon = "ph-binary"
+		}
+		actionAppearance := inputActionButtonAppearance{
+			BackgroundColor:        componentSettings.ActionButtonBackgroundColor,
+			BackgroundColorHover:   componentSettings.ActionButtonBackgroundColorHover,
+			RingColor:              componentSettings.ActionButtonRingColor,
+			RingColorHover:         componentSettings.ActionButtonRingColorHover,
+			RingThickness:          componentSettings.ActionButtonRingThickness,
+			TextColor:              componentSettings.ActionButtonTextColor,
+			TextColorHover:         componentSettings.ActionButtonTextColorHover,
+			TooltipBackgroundColor: componentSettings.ActionButtonTooltipBackgroundColor,
+		}
 		revealButtonSettings := inputActionButtonSettingsResolver(
-			size, actionButtonStyle, "", "", "isPasswordVisible = !isPasswordVisible",
-			"show/hide the password",
+			componentSettings.Size, componentSettings.ActionButtonStyle,
+			"", "", "isPasswordVisible = !isPasswordVisible",
+			"show/hide the password", actionAppearance,
 		)
 		revealButtonSettings.AriaLabelOneWayStatePath = "isPasswordVisible ? 'Hide password' : 'Show password'"
-		revealButtonSettings.IconLeftOneWayStatePath = "isPasswordVisible ? 'ph-eye-slash' : 'ph-eye'"
+		revealButtonSettings.IconLeftOneWayStatePath = "isPasswordVisible ? " +
+			strconv.Quote(hidePasswordIcon) + " : " + strconv.Quote(showPasswordIcon)
 		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"flex shrink-0 items-center gap-1 pr-1 text-neutral-400\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
@@ -200,11 +236,12 @@ func passwordInputActions(shouldShowGenerateButton bool, passwordStatePath, size
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		if shouldShowGenerateButton {
+		if componentSettings.ShouldShowGenerateButton {
 			templ_7745c5c3_Err = uiControl.Button(inputActionButtonSettingsResolver(
-				size, actionButtonStyle, "Generate random password", "ph-binary",
-				passwordStatePath+" = generateRandomPassword(); copyPasswordToClipboard("+passwordStatePath+")",
-				"generate random password",
+				componentSettings.Size, componentSettings.ActionButtonStyle,
+				"Generate random password", generatePasswordIcon,
+				componentSettings.TwoWayStatePath+" = generateRandomPassword(); copyPasswordToClipboard("+componentSettings.TwoWayStatePath+")",
+				"generate random password", actionAppearance,
 			)).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -258,7 +295,7 @@ func PasswordInput(componentSettings PasswordInputSettings) templ.Component {
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.JSFuncCall("passwordInput", rulesScriptId)).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 194, Col: 59}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 231, Col: 59}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 		if templ_7745c5c3_Err != nil {
@@ -271,7 +308,7 @@ func PasswordInput(componentSettings PasswordInputSettings) templ.Component {
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression("updatePasswordStrength(" + componentSettings.TwoWayStatePath + ")").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 195, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 232, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 		if templ_7745c5c3_Err != nil {
@@ -292,23 +329,18 @@ func PasswordInput(componentSettings PasswordInputSettings) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		templ_7745c5c3_Err = InputField(InputFieldSettings{
-			InputType:            InputTypePassword,
-			InputTypeExpression:  "isPasswordVisible ? 'text' : 'password'",
-			InputName:            componentSettings.InputName,
-			Label:                componentSettings.Label,
-			LabelOneWayStatePath: componentSettings.LabelOneWayStatePath,
-			TwoWayStatePath:      componentSettings.TwoWayStatePath,
-			Value:                componentSettings.Value,
-			IsRequired:           componentSettings.IsRequired,
-			IsReadOnly:           componentSettings.IsReadOnly,
-			Size:                 componentSettings.Size,
-			TextCase:             componentSettings.TextCase,
-			AffixRightComponent: passwordInputActions(
-				componentSettings.ShouldShowGenerateButton,
-				componentSettings.TwoWayStatePath,
-				componentSettings.Size,
-				componentSettings.ActionButtonStyle,
-			),
+			InputType:                         InputTypePassword,
+			InputTypeExpression:               "isPasswordVisible ? 'text' : 'password'",
+			InputName:                         componentSettings.InputName,
+			Label:                             componentSettings.Label,
+			LabelOneWayStatePath:              componentSettings.LabelOneWayStatePath,
+			TwoWayStatePath:                   componentSettings.TwoWayStatePath,
+			Value:                             componentSettings.Value,
+			IsRequired:                        componentSettings.IsRequired,
+			IsReadOnly:                        componentSettings.IsReadOnly,
+			Size:                              componentSettings.Size,
+			TextCase:                          componentSettings.TextCase,
+			AffixRightComponent:               passwordInputActions(componentSettings),
 			HintValue:                         componentSettings.HintValue,
 			HintStatePath:                     componentSettings.HintStatePath,
 			HintDisplay:                       componentSettings.HintDisplay,
@@ -384,7 +416,7 @@ func PasswordInput(componentSettings PasswordInputSettings) templ.Component {
 				var templ_7745c5c3_Var7 string
 				templ_7745c5c3_Var7, templ_7745c5c3_Err = templruntime.NewAttributeExpression(componentSettings.CapsLockWarningTextOneWayStatePath).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 250, Col: 72}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 282, Col: 72}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var7)
 				if templ_7745c5c3_Err != nil {
@@ -397,7 +429,7 @@ func PasswordInput(componentSettings PasswordInputSettings) templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(capsLockWarningText)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 251, Col: 27}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 283, Col: 27}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -412,7 +444,7 @@ func PasswordInput(componentSettings PasswordInputSettings) templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(capsLockWarningText)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 255, Col: 26}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 287, Col: 26}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -486,7 +518,7 @@ func PasswordInput(componentSettings PasswordInputSettings) templ.Component {
 				var templ_7745c5c3_Var12 string
 				templ_7745c5c3_Var12, templ_7745c5c3_Err = templruntime.NewAttributeExpression("'width: ' + passwordStrengthPercentage + '%'").Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 281, Col: 61}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 313, Col: 61}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var12)
 				if templ_7745c5c3_Err != nil {
@@ -539,7 +571,7 @@ func PasswordInput(componentSettings PasswordInputSettings) templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templruntime.NewAttributeExpression(shouldShowStrengthCriteria).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 284, Col: 147}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 316, Col: 147}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var15)
 				if templ_7745c5c3_Err != nil {
@@ -597,7 +629,7 @@ func PasswordInput(componentSettings PasswordInputSettings) templ.Component {
 					var templ_7745c5c3_Var18 string
 					templ_7745c5c3_Var18, templ_7745c5c3_Err = templruntime.NewAttributeExpression("passwordStrengthCriteria." + criteriaItem.StateKey).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 289, Col: 68}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 321, Col: 68}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var18)
 					if templ_7745c5c3_Err != nil {
@@ -650,7 +682,7 @@ func PasswordInput(componentSettings PasswordInputSettings) templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templruntime.NewAttributeExpression("!passwordStrengthCriteria." + criteriaItem.StateKey).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 293, Col: 69}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 325, Col: 69}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var21)
 					if templ_7745c5c3_Err != nil {
@@ -677,7 +709,7 @@ func PasswordInput(componentSettings PasswordInputSettings) templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(criteriaItem.Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 295, Col: 27}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/passwordInput.templ`, Line: 327, Col: 27}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {

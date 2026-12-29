@@ -200,7 +200,7 @@ templ searchableSelectInputTriggerRow(settings searchableSelectInputShellSetting
 	{{ displayPaddingClass := strings.Replace(emptyPaddingClass, "pt-", "pb-", 1) }}
 	{{ hasSelectionExpression := searchableSelectInputHasSelectionExpressionBuilder(settings.TwoWayStatePath) }}
 	<div
-		x-ref="searchableSelectTrigger"
+		x-ref="selectTrigger"
 		class={ "group flex w-full cursor-text items-center gap-1 text-neutral-100 " + triggerSizeClasses }
 		@click="openDropdown()"
 	>
@@ -314,12 +314,12 @@ templ searchableSelectInputDropdown(settings searchableSelectInputShellSettings)
 	{{ dropdownSurfaceClasses := selectDropdownSurfaceClassesResolver(settings.DropdownBackgroundColor, "", "", settings.DropdownMinHeightClass, settings.DropdownMaxHeightClass) }}
 	{{ dropdownMaxVisibleOptionsStyle := selectDropdownMaxVisibleOptionsStyle(settings.MaxVisibleOptions, searchableSelectInputOptionRowHeightRem) }}
 	<ul
-		x-ref="searchableSelectDropdown"
+		x-ref="selectDropdown"
 		class={ dropdownSurfaceClasses }
 		if dropdownMaxVisibleOptionsStyle != "" {
 			style={ dropdownMaxVisibleOptionsStyle }
 		}
-		:class="openUpward ? 'bottom-full mb-1' : 'mt-1'"
+		:style="selectDropdownPositionStyle"
 		x-show="isOpen"
 		role="listbox"
 		x-transition

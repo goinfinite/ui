@@ -27,17 +27,23 @@ type NumberRangeInputFieldSettings struct {
 	TwoWayStatePath      string
 
 	// OptionalFields
-	InputId             string
-	IsRequired          bool
-	IsValueLabelsHidden bool
-	Max                 string
-	Min                 string
-	Size                string
-	SliderDisplay       string
-	Step                string
-	Thumb               uiControl.RangeSliderThumbSettings
-	Track               uiControl.RangeSliderTrackSettings
-	UnitSuffix          string
+	InputId                 string
+	InputMax                string
+	InputMin                string
+	InputStep               string
+	InputTwoWayStatePath    string
+	IsRequired              bool
+	IsValueLabelsHidden     bool
+	Max                     string
+	Min                     string
+	ShouldSyncSliderOnInput bool
+	Size                    string
+	SliderDisplay           string
+	SliderTwoWayStatePath   string
+	Step                    string
+	Thumb                   uiControl.RangeSliderThumbSettings
+	Track                   uiControl.RangeSliderTrackSettings
+	UnitSuffix              string
 }
 
 type numberRangeBounds struct {
@@ -60,14 +66,43 @@ func (componentSettings NumberRangeInputFieldSettings) boundsResolver() numberRa
 	return rangeBounds
 }
 
-templ numberRangeBox(rangeSettings NumberRangeInputFieldSettings) {
-	{{ rangeBounds := rangeSettings.boundsResolver() }}
+func (componentSettings NumberRangeInputFieldSettings) inputBoundsResolver() numberRangeBounds {
+	inputBounds := componentSettings.boundsResolver()
+	if componentSettings.InputMin != "" {
+		inputBounds.Min = componentSettings.InputMin
+	}
+	if componentSettings.InputMax != "" {
+		inputBounds.Max = componentSettings.InputMax
+	}
+	if componentSettings.InputStep != "" {
+		inputBounds.Step = componentSettings.InputStep
+	}
+	return inputBounds
+}
+
+func (componentSettings NumberRangeInputFieldSettings) inputStatePathResolver() string {
+	if componentSettings.InputTwoWayStatePath != "" {
+		return componentSettings.InputTwoWayStatePath
+	}
+	return componentSettings.TwoWayStatePath
+}
+
+func (componentSettings NumberRangeInputFieldSettings) sliderStatePathResolver() string {
+	if componentSettings.SliderTwoWayStatePath != "" {
+		return componentSettings.SliderTwoWayStatePath
+	}
+	return componentSettings.TwoWayStatePath
+}
+
+templ numberRangeBox(rangeSettings NumberRangeInputFieldSettings, inputStatePath string) {
+	{{ inputBounds := rangeSettings.inputBoundsResolver() }}
 	@numberRangeInputFieldAlpineStateOnce.Once()
 	<div
 		class="w-full"
-		x-data={ templ.JSFuncCall("numberRangeInputField", rangeBounds.Min, rangeBounds.Max, rangeBounds.Step) }
-		x-effect={ "syncNumberRangeTypedValue(" + rangeSettings.TwoWayStatePath + ")" }
-		@change={ rangeSettings.TwoWayStatePath + " = commitNumberRangeTypedValue(" + rangeSettings.TwoWayStatePath + ")" }
+		@change={ inputStatePath + " = commitNumberRangeTypedValue(" + inputStatePath + ")" }
+		if rangeSettings.ShouldSyncSliderOnInput {
+			@input="syncNumberRangeSliderFromTypedValue()"
+		}
 	>
 		@InputField(InputFieldSettings{
 			InputType:            InputTypeNumber,
@@ -77,9 +112,9 @@ templ numberRangeBox(rangeSettings NumberRangeInputFieldSettings) {
 			TwoWayStatePath:      "numberRangeTypedValue",
 			AffixRightValue:      rangeSettings.UnitSuffix,
 			InputId:              rangeSettings.InputId,
-			InputNumberMin:       rangeBounds.Min,
-			InputNumberMax:       rangeBounds.Max,
-			InputNumberStep:      rangeBounds.Step,
+			InputNumberMin:       inputBounds.Min,
+			InputNumberMax:       inputBounds.Max,
+			InputNumberStep:      inputBounds.Step,
 			IsRequired:           rangeSettings.IsRequired,
 			Size:                 rangeSettings.Size,
 		})
@@ -103,7 +138,7 @@ func (componentSettings NumberRangeInputFieldSettings) sliderTrackResolver() uiC
 }
 
 templ numberRangeSlider(rangeSettings NumberRangeInputFieldSettings) {
-	{{ rangeBounds := rangeSettings.boundsResolver() }}
+	{{ sliderBounds := rangeSettings.boundsResolver() }}
 	{{ thumbSettings := rangeSettings.Thumb }}
 	if thumbSettings.AriaLabel == "" {
 		{{ thumbSettings.AriaLabel = rangeSettings.Label }}
@@ -116,16 +151,20 @@ templ numberRangeSlider(rangeSettings NumberRangeInputFieldSettings) {
 			Size:                      rangeSettings.Size,
 			Thumb:                     thumbSettings,
 			Track:                     rangeSettings.sliderTrackResolver(),
-			ThumbValueTwoWayStatePath: rangeSettings.TwoWayStatePath,
-			TrackStartValue:           rangeBounds.Min,
-			TrackEndValue:             rangeBounds.Max,
-			TrackSteps:                rangeBounds.Step,
+			ThumbValueTwoWayStatePath: "numberRangeSliderValue",
+			TrackStartValue:           sliderBounds.Min,
+			TrackEndValue:             sliderBounds.Max,
+			TrackSteps:                sliderBounds.Step,
 		})
 	</div>
 }
 
 templ NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) {
 	<!-- NumberRangeInputField -->
+	{{ inputBounds := componentSettings.inputBoundsResolver() }}
+	{{ sliderBounds := componentSettings.boundsResolver() }}
+	{{ inputStatePath := componentSettings.inputStatePathResolver() }}
+	{{ sliderStatePath := componentSettings.sliderStatePathResolver() }}
 	{{ boxClasses := "w-1/3 shrink-0" }}
 	{{ sliderClasses := "flex min-w-0 grow items-center" }}
 	switch componentSettings.SliderDisplay {
@@ -135,10 +174,14 @@ templ NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) {
 			{{ boxClasses = "w-full shrink-0 @sm:w-1/3" }}
 			{{ sliderClasses = "hidden min-w-0 grow items-center @sm:flex" }}
 	}
-	<div class="@container w-full">
+	<div
+		class="@container w-full"
+		x-data={ templ.JSFuncCall("numberRangeInputField", inputBounds.Min, inputBounds.Max, inputBounds.Step, sliderBounds.Min, sliderBounds.Max, sliderBounds.Step, inputStatePath, sliderStatePath, componentSettings.ShouldSyncSliderOnInput) }
+		x-effect={ "syncNumberRangeInputFromPath(" + inputStatePath + ")" }
+	>
 		<div class="flex w-full flex-row items-center gap-4">
 			<div class={ boxClasses }>
-				@numberRangeBox(componentSettings)
+				@numberRangeBox(componentSettings, inputStatePath)
 			</div>
 			if componentSettings.SliderDisplay != NumberRangeInputFieldSliderDisplayHidden {
 				<div class={ sliderClasses }>
