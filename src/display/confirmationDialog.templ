@@ -242,6 +242,8 @@ templ confirmationDialog(settings ConfirmationDialogSettings, tone confirmationT
 	{{
 		dialogContent := Modal(ModalSettings{
 			HeaderContent:            dialogHeader,
+			Title:                    settings.HeaderTitle,
+			TitleOneWayStatePath:     settings.HeaderTitleOneWayStatePath,
 			MiddleContent:            confirmationDialogMiddle(settings, tone, typedStatePath),
 			FooterContent:            confirmationDialogFooter(settings, tone, typedStatePath, matchStatePath),
 			InitialSize:              settings.Size,

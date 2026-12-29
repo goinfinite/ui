@@ -1,6 +1,8 @@
 package uiDisplay
 
 import (
+	"strconv"
+
 	uiControl "github.com/goinfinite/ui/src/control"
 	uiToolset "github.com/goinfinite/ui/src/toolset"
 )
@@ -62,6 +64,7 @@ templ modalHeaderActionButtons(settings modalHeaderActionSettings) {
 		<div class="flex items-center gap-1">
 			if settings.CanReduceExpression != "" {
 				@uiControl.Button(uiControl.ButtonSettings{
+					AriaLabel:                "Reduce modal size",
 					IconLeft:                 "ph-arrows-in",
 					IsVisibleOneWayStatePath: settings.CanReduceExpression,
 					OnClickFunc:              settings.ReduceOnClickFunc,
@@ -71,6 +74,7 @@ templ modalHeaderActionButtons(settings modalHeaderActionSettings) {
 			}
 			if settings.CanEnlargeExpression != "" {
 				@uiControl.Button(uiControl.ButtonSettings{
+					AriaLabel:                "Enlarge modal size",
 					IconLeft:                 "ph-arrows-out",
 					IsVisibleOneWayStatePath: settings.CanEnlargeExpression,
 					OnClickFunc:              settings.EnlargeOnClickFunc,
@@ -80,6 +84,7 @@ templ modalHeaderActionButtons(settings modalHeaderActionSettings) {
 			}
 			if settings.CloseOnClickFunc != "" {
 				@uiControl.Button(uiControl.ButtonSettings{
+					AriaLabel:   "Close modal",
 					IconLeft:    "ph-x",
 					OnClickFunc: settings.CloseOnClickFunc,
 					Size:        settings.IconSize,
@@ -212,9 +217,22 @@ templ Modal(componentSettings ModalSettings) {
 				ReduceOnClickFunc:    reduceOnClickFunc,
 			}
 		}}
+		{{
+			modalAccessibleNameExpression := componentSettings.Title
+			if componentSettings.TitleOneWayStatePath != "" {
+				modalAccessibleNameExpression = "(" + componentSettings.TitleOneWayStatePath + ") || " + strconv.Quote(componentSettings.Title)
+			}
+		}}
 		<div
 			if modalInternalState != "" {
 				x-data={ modalInternalState }
+			}
+			role="dialog"
+			aria-modal="true"
+			if componentSettings.TitleOneWayStatePath != "" {
+				:aria-label={ modalAccessibleNameExpression }
+			} else if componentSettings.Title != "" {
+				aria-label={ componentSettings.Title }
 			}
 			class={ modalClasses }
 			if componentSettings.CurrentSizeTwoWayStatePath != "" {
@@ -231,8 +249,8 @@ templ Modal(componentSettings ModalSettings) {
 			}
 			if componentSettings.HeaderContent != nil {
 				<!-- ModalCustomHeader -->
-				<div class="relative flex items-start justify-between gap-4">
-					<div class="grow">
+				<div class="flex items-start justify-between gap-4">
+					<div class="min-w-0 grow">
 						{{ wasCustomHeaderTitleSet := componentSettings.Title != "" || componentSettings.TitleOneWayStatePath != "" }}
 						if wasCustomHeaderTitleSet {
 							<h2
@@ -246,7 +264,7 @@ templ Modal(componentSettings ModalSettings) {
 						}
 						@componentSettings.HeaderContent
 					</div>
-					<div class="absolute right-0 top-0">
+					<div class="flex shrink-0 items-center justify-end">
 						@modalHeaderActionButtons(headerActions)
 					</div>
 				</div>

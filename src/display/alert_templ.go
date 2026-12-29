@@ -56,6 +56,7 @@ type AlertSettings struct {
 	BorderRadius                        string
 	ShadowSize                          string
 	IsCloseable                         bool
+	IsDense                             bool
 	IsCloseableOneWayStatePath          string
 	CloseIconBackgroundColor            string
 	CloseIconTextColor                  string
@@ -81,8 +82,16 @@ func Alert(componentSettings AlertSettings) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		alertClasses := "flex w-full items-start gap-3 p-4"
-		alertIconClasses := "ph-duotone text-xl flex-shrink-0 mt-0.5"
+		alertGapClass := "gap-3"
+		alertPaddingClass := "p-4"
+		alertIconOffsetClass := "mt-0.5"
+		if componentSettings.IsDense {
+			alertGapClass = "gap-2"
+			alertPaddingClass = "p-2"
+			alertIconOffsetClass = "mt-0"
+		}
+		alertClasses := "flex w-full items-start " + alertGapClass + " " + alertPaddingClass
+		alertIconClasses := "ph-duotone text-xl flex-shrink-0 " + alertIconOffsetClass
 		alertContentClasses := "flex-1 flex flex-col gap-0.5"
 		alertTitleClasses := "font-semibold"
 		alertDescriptionClasses := ""
@@ -93,35 +102,36 @@ func Alert(componentSettings AlertSettings) templ.Component {
 		switch componentSettings.Size {
 		case AlertSizeXs:
 			alertClasses += " text-xs"
-			alertIconClasses = "ph-duotone text-sm flex-shrink-0 mt-0.5"
+			alertIconClasses = "ph-duotone text-sm flex-shrink-0"
 			alertTitleClasses += " text-xs"
 			alertDescriptionClasses += " text-xs"
 			alertCloseClasses += " text-xs p-0.5"
 		case AlertSizeSm:
 			alertClasses += " text-sm"
-			alertIconClasses = "ph-duotone text-base flex-shrink-0 mt-0.5"
+			alertIconClasses = "ph-duotone text-base flex-shrink-0"
 			alertTitleClasses += " text-sm"
 			alertDescriptionClasses += " text-sm"
 			alertCloseClasses += " text-sm p-1"
 		case AlertSizeMd:
 			alertClasses += " text-base"
-			alertIconClasses = "ph-duotone text-xl flex-shrink-0 mt-0.5"
+			alertIconClasses = "ph-duotone text-xl flex-shrink-0"
 			alertTitleClasses += " text-base"
 			alertDescriptionClasses += " text-base"
 			alertCloseClasses += " text-base p-1"
 		case AlertSizeLg:
 			alertClasses += " text-lg"
-			alertIconClasses = "ph-duotone text-2xl flex-shrink-0 mt-0.5"
+			alertIconClasses = "ph-duotone text-2xl flex-shrink-0"
 			alertTitleClasses += " text-lg"
 			alertDescriptionClasses += " text-lg"
 			alertCloseClasses += " text-lg p-1.5"
 		case AlertSizeXl:
 			alertClasses += " text-xl"
-			alertIconClasses = "ph-duotone text-3xl flex-shrink-0 mt-0.5"
+			alertIconClasses = "ph-duotone text-3xl flex-shrink-0"
 			alertTitleClasses += " text-xl"
 			alertDescriptionClasses += " text-xl"
 			alertCloseClasses += " text-xl p-2"
 		}
+		alertIconClasses += " " + alertIconOffsetClass
 		maxWidthClasses := ""
 		if componentSettings.MaxWidth != "" {
 			maxWidthClasses = "max-w-" + componentSettings.MaxWidth
@@ -209,7 +219,7 @@ func Alert(componentSettings AlertSettings) templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(alertAlpineState).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 161, Col: 28}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 171, Col: 28}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 				if templ_7745c5c3_Err != nil {
@@ -227,7 +237,7 @@ func Alert(componentSettings AlertSettings) templ.Component {
 					var templ_7745c5c3_Var5 string
 					templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression("setTimeout(() => { alertVisible = false; " + componentSettings.OnTimeoutFunc + " }, " + strconv.Itoa(componentSettings.DisplayTimeoutSeconds*1000) + ")").Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 164, Col: 166}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 174, Col: 166}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 					if templ_7745c5c3_Err != nil {
@@ -297,7 +307,7 @@ func Alert(componentSettings AlertSettings) templ.Component {
 					var templ_7745c5c3_Var8 string
 					templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.NewAttributeExpression(componentSettings.TitleLeftIconTwoWayStatePath).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 175, Col: 60}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 185, Col: 60}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
 					if templ_7745c5c3_Err != nil {
@@ -466,7 +476,7 @@ func Alert(componentSettings AlertSettings) templ.Component {
 						var templ_7745c5c3_Var15 string
 						templ_7745c5c3_Var15, templ_7745c5c3_Err = templruntime.NewAttributeExpression(componentSettings.TitleOneWayStatePath).Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 197, Col: 54}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 207, Col: 54}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var15)
 						if templ_7745c5c3_Err != nil {
@@ -548,7 +558,7 @@ func Alert(componentSettings AlertSettings) templ.Component {
 						var templ_7745c5c3_Var18 string
 						templ_7745c5c3_Var18, templ_7745c5c3_Err = templruntime.NewAttributeExpression(componentSettings.DescriptionOneWayStatePath).Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 213, Col: 60}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 223, Col: 60}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var18)
 						if templ_7745c5c3_Err != nil {
@@ -626,7 +636,7 @@ func Alert(componentSettings AlertSettings) templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templruntime.NewAttributeExpression(componentSettings.TitleRightIconTwoWayStatePath).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 226, Col: 61}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/alert.templ`, Line: 236, Col: 61}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var21)
 					if templ_7745c5c3_Err != nil {

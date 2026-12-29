@@ -14,10 +14,11 @@ templ AlertSizesExample() {
 	Variation:   uiDisplay.AlertVariationInfo,
 	Size:        uiDisplay.AlertSizeMd,
 	MaxWidth:    "md",
+	IsDense:     true,
 })`
 	}}
 	@DemoExampleCard(
-		"Sizes", "Size scales the alert padding and type: xs, sm, md, lg, or xl. MaxWidth caps the width with a Tailwind size token.",
+		"Sizes", "Size scales the alert text and icon: xs, sm, md, lg, or xl. MaxWidth caps the width with a Tailwind size token. IsDense tightens the padding and gap to p-2 gap-2 and keeps the icon aligned.",
 		"/display/alert.templ", sizesUsage,
 	) {
 		<div class="flex flex-col gap-3">
@@ -30,6 +31,15 @@ templ AlertSizesExample() {
 					MaxWidth:    "md",
 				})
 			}
+			<div id="alert-dense-demo">
+				@uiDisplay.Alert(uiDisplay.AlertSettings{
+					Description: "A compact single-line note.",
+					Variation:   uiDisplay.AlertVariationInfo,
+					Size:        uiDisplay.AlertSizeXs,
+					MaxWidth:    "md",
+					IsDense:     true,
+				})
+			</div>
 		</div>
 	}
 }

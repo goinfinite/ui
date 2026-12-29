@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/a-h/templ"
 	uiToolset "github.com/goinfinite/ui/src/toolset"
 )
 
@@ -1838,5 +1839,126 @@ func TestChartProgressIndeterminateHidesPercentLabel(t *testing.T) {
 	}
 	if strings.Contains(buffer.String(), ">42%</span>") {
 		t.Error("IndeterminateChartProgressMustNotShowPercentLabel")
+	}
+}
+
+func TestChartProgressRenderTooltip(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := Chart(ChartSettings{
+		Type:      ChartTypeProgress,
+		AriaLabel: "Storage usage",
+		Progress: ChartProgressSettings{
+			Value:    72,
+			MaxValue: 128,
+			Tooltip: ChartProgressTooltipSettings{
+				Content:         "72 of 128 GiB used",
+				BackgroundColor: "emerald-500",
+				Position:        uiToolset.TooltipPositionBottom,
+				TextColor:       "neutral-50",
+				RingColor:       "emerald-200",
+				RingThickness:   uiToolset.RingThicknessMd,
+				MinWidthClass:   "min-w-40",
+				MaxWidthClass:   "max-w-72",
+				MinHeightClass:  "min-h-8",
+				MaxHeightClass:  "max-h-24",
+			},
+		},
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("ChartRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	expectedFragments := []string{
+		`role="tooltip"`,
+		`x-teleport="body"`,
+		`tabindex="0"`,
+		`aria-describedby="chart-progress-tooltip-`,
+		`x-data="tooltip(`,
+		`bottom`,
+		`bg-emerald-500`,
+		`ring-1.5 ring-emerald-200`,
+		`min-w-40`,
+		`max-w-72`,
+		`min-h-8`,
+		`max-h-24`,
+		`72 of 128 GiB used`,
+	}
+	for _, expectedFragment := range expectedFragments {
+		if !strings.Contains(renderedHtml, expectedFragment) {
+			testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedFragment)
+		}
+	}
+	if strings.Contains(renderedHtml, "chartCanvas") {
+		testingHandle.Error("ChartProgressTooltipMustNotRequireVega")
+	}
+}
+
+func TestChartProgressRenderTooltipStatePath(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := Chart(ChartSettings{
+		Type: ChartTypeProgress,
+		Progress: ChartProgressSettings{
+			Value:                35,
+			ValueOneWayStatePath: "uploadPercent",
+			Tooltip: ChartProgressTooltipSettings{
+				Content:                "Upload in progress",
+				ContentOneWayStatePath: "uploadTooltipText",
+			},
+		},
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("ChartRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	for _, expectedFragment := range []string{
+		`x-text="uploadTooltipText"`,
+		`Upload in progress`,
+		`chartProgress(`,
+		`role="tooltip"`,
+	} {
+		if !strings.Contains(renderedHtml, expectedFragment) {
+			testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedFragment)
+		}
+	}
+}
+
+func TestChartProgressWithoutTooltipSkipsTooltipMarkup(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := Chart(ChartSettings{
+		Type: ChartTypeProgress,
+		Progress: ChartProgressSettings{
+			Value: 42,
+			Tooltip: ChartProgressTooltipSettings{
+				BackgroundColor: "emerald-500",
+			},
+		},
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("ChartRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	for _, forbiddenFragment := range []string{"role=\"tooltip\"", "x-teleport"} {
+		if strings.Contains(renderedHtml, forbiddenFragment) {
+			testingHandle.Errorf("RenderedHtmlHasUnexpectedFragment: %q", forbiddenFragment)
+		}
+	}
+}
+
+func TestChartProgressRenderTooltipHtmlContent(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := Chart(ChartSettings{
+		Type: ChartTypeProgress,
+		Progress: ChartProgressSettings{
+			Value: 35,
+			Tooltip: ChartProgressTooltipSettings{
+				ContentHtml: templ.Raw(`<span class="font-bold">35 GiB</span>`),
+			},
+		},
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("ChartRenderFailed: %v", renderErr)
+	}
+	if !strings.Contains(buffer.String(), `<span class="font-bold">35 GiB</span>`) {
+		testingHandle.Error("ProgressTooltipMissingHtmlContent")
 	}
 }

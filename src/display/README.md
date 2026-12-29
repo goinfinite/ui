@@ -40,6 +40,7 @@ A status message with a title, a description, and a variation.
 - `ContentHtml` replaces the title and the description with custom markup.
 - `Title` and `Description` render as raw HTML. Give them only trusted content, never request data.
 - `IsCloseable` shows a close button. `DisplayTimeoutSeconds` and `OnTimeoutFunc` close the alert after a delay.
+- `IsDense` tightens the root padding and gap to `p-2 gap-2` and aligns the icon with the smaller spacing. Without it the alert keeps `p-4 gap-3`.
 - The `*OneWayStatePath` fields bind the title and the description to Alpine state.
 
 ## Chart
@@ -163,6 +164,7 @@ An unknown option value, a missing `RowKey`, or a bound that is not a number sto
 - `Progress.MinWidthClass`, `Progress.MaxWidthClass`, `Progress.MinHeightClass`, and `Progress.MaxHeightClass` constrain the bar; it fills its container by default with a `min-w-20` floor.
 - `Progress.TrackBackgroundColor`, `Progress.DefaultColor`, `Progress.LabelBackgroundColor`, and `Progress.LabelTextColor` take color tokens. The label sits on a rounded pill; the pill takes `LabelBackgroundColor`, which defaults to `neutral-950/70`.
 - `Progress.LabelTextSizeClass` takes a Tailwind text size class for the label alone, for example `text-lg`. Without it, the label follows `Progress.Size`.
+- `Progress.Tooltip` shows a hover and focus tooltip on the bar with the shared tooltip surface and viewport positioning, without Vega. `Content` renders text, `ContentHtml` renders trusted markup, and `ContentOneWayStatePath` binds the text to Alpine state. `Position` takes a `uiToolset.TooltipPosition*` value. `BackgroundColor`, `TextColor`, `RingColor`, and `RingThickness` style the surface; `MinWidthClass`, `MaxWidthClass`, `MinHeightClass`, and `MaxHeightClass` constrain its size, matching the Button tooltip fields.
 - Give the state paths from code, never from request data. The component puts them into client-side expressions.
 
 ### Gauge
@@ -353,7 +355,7 @@ A window dialog with header, middle, and footer slots.
 })
 ```
 
-- The standard header shows when `Title` is set and `HeaderContent` is nil. It has the enlarge, reduce, and close buttons. A custom `HeaderContent` keeps the same buttons beside it.
+- The standard header shows when `Title` is set and `HeaderContent` is nil. It has the enlarge, reduce, and close buttons, each with an accessible name. A custom `HeaderContent` keeps the same buttons beside it. The panel has `role="dialog"` and `aria-modal="true"`; `Title` or `TitleOneWayStatePath` supplies its accessible name.
 - `InitialSize` sets the panel as a viewport percentage on both axes: `ModalSizeXs` (40%), `ModalSizeSm` (50%), `ModalSizeMd` (60%), `ModalSizeLg` (70%), `ModalSizeXl` (80%), `ModalSizeXxl` (90%), and `ModalSizeFull` (100%). The panel follows the screen shape. It also scales the header title and padding.
 - `WidthPercent` and `HeightPercent` replace one axis with a whole percentage from 1 to 100. With both set, the resize buttons do not show.
 - `MinWidthPercent`, `MaxWidthPercent`, `MinHeightPercent`, and `MaxHeightPercent` set limits on each axis. The panel keeps its size inside these limits.

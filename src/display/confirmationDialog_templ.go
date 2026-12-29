@@ -550,6 +550,8 @@ func confirmationDialog(settings ConfirmationDialogSettings, tone confirmationTo
 		dialogPossibleSizes := []string{settings.Size}
 		dialogContent := Modal(ModalSettings{
 			HeaderContent:            dialogHeader,
+			Title:                    settings.HeaderTitle,
+			TitleOneWayStatePath:     settings.HeaderTitleOneWayStatePath,
 			MiddleContent:            confirmationDialogMiddle(settings, tone, typedStatePath),
 			FooterContent:            confirmationDialogFooter(settings, tone, typedStatePath, matchStatePath),
 			InitialSize:              settings.Size,
@@ -576,7 +578,7 @@ func confirmationDialog(settings ConfirmationDialogSettings, tone confirmationTo
 			var templ_7745c5c3_Var18 string
 			templ_7745c5c3_Var18, templ_7745c5c3_Err = templruntime.NewAttributeExpression("{ " + confirmationTypedValueStatePath + ": '' }").Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/confirmationDialog.templ`, Line: 266, Col: 61}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/confirmationDialog.templ`, Line: 268, Col: 61}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var18)
 			if templ_7745c5c3_Err != nil {
@@ -589,7 +591,7 @@ func confirmationDialog(settings ConfirmationDialogSettings, tone confirmationTo
 			var templ_7745c5c3_Var19 string
 			templ_7745c5c3_Var19, templ_7745c5c3_Err = templruntime.NewAttributeExpression("if (!(" + settings.IsVisibleTwoWayStatePath + ")) " + confirmationTypedValueStatePath + " = ''").Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/confirmationDialog.templ`, Line: 267, Col: 110}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/display/confirmationDialog.templ`, Line: 269, Col: 110}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var19)
 			if templ_7745c5c3_Err != nil {

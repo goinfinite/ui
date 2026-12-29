@@ -67,6 +67,37 @@ test.describe("Alert", () => {
     await expect(timedOutReadout).toHaveText("true");
   });
 
+  test("@smoke dense alert uses compact padding and keeps the icon aligned", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(page, alertSection, "Sizes");
+    const denseAlert = panel.locator("#alert-dense-demo [role=alert]");
+    const denseIcon = denseAlert.locator("i.ph-info");
+    const alertBox = await denseAlert.boundingBox();
+    const iconBox = await denseIcon.boundingBox();
+    const paddingLeft = parseFloat(
+      await denseAlert.evaluate(
+        (element) => getComputedStyle(element).paddingLeft,
+      ),
+    );
+    const paddingTop = parseFloat(
+      await denseAlert.evaluate(
+        (element) => getComputedStyle(element).paddingTop,
+      ),
+    );
+    const gap = parseFloat(
+      await denseAlert.evaluate(
+        (element) => getComputedStyle(element).columnGap,
+      ),
+    );
+
+    expect(paddingLeft).toBe(8);
+    expect(paddingTop).toBe(8);
+    expect(gap).toBe(8);
+    expect(iconBox.x - alertBox.x).toBeGreaterThanOrEqual(8);
+    expect(alertBox.height).toBeLessThanOrEqual(40);
+  });
+
   test("state-bound title updates at runtime", async ({ page }) => {
     const panel = await openExamplePanel(
       page,

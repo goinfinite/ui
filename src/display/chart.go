@@ -27,6 +27,12 @@ func generateChartConfigScriptId() string {
 	return fmt.Sprintf("chart-config-%d", chartConfigScriptIdCounter.Add(1))
 }
 
+var chartProgressTooltipIdCounter atomic.Uint64
+
+func generateChartProgressTooltipId() string {
+	return fmt.Sprintf("chart-progress-tooltip-%d", chartProgressTooltipIdCounter.Add(1))
+}
+
 const (
 	ChartProgressSizeXs string = "xs"
 	ChartProgressSizeSm string = "sm"
@@ -190,6 +196,22 @@ type ChartProgressThresholdSettings struct {
 	BackgroundColor string
 }
 
+type ChartProgressTooltipSettings struct {
+	// OptionalFields
+	BackgroundColor        string
+	Content                string
+	ContentHtml            templ.Component
+	ContentOneWayStatePath string
+	MaxHeightClass         string
+	MaxWidthClass          string
+	MinHeightClass         string
+	MinWidthClass          string
+	Position               string
+	RingColor              string
+	RingThickness          string
+	TextColor              string
+}
+
 type ChartProgressSettings struct {
 	// OptionalFields
 	DefaultColor           string
@@ -212,9 +234,18 @@ type ChartProgressSettings struct {
 	Size                   string
 	StripeColor            string
 	Thresholds             []ChartProgressThresholdSettings
+	Tooltip                ChartProgressTooltipSettings
 	TrackBackgroundColor   string
 	Value                  float64
 	ValueOneWayStatePath   string
+}
+
+func (componentSettings ChartProgressSettings) widthClassesResolver() string {
+	return uiToolset.NonEmptyClassJoiner([]string{
+		"w-full",
+		chartTextDefaulter(componentSettings.MinWidthClass, "min-w-20"),
+		componentSettings.MaxWidthClass,
+	})
 }
 
 type chartProgressThreshold struct {

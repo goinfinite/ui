@@ -1,6 +1,8 @@
 package main
 
 import (
+	"strconv"
+
 	uiControl "github.com/goinfinite/ui/src/control"
 	uiDisplay "github.com/goinfinite/ui/src/display"
 	uiToolset "github.com/goinfinite/ui/src/toolset"
@@ -766,14 +768,16 @@ templ ChartProgressExample() {
 	) {
 		<div class="flex flex-col gap-3">
 			@uiDisplay.Chart(uiDisplay.ChartSettings{
-				Type: uiDisplay.ChartTypeProgress,
+				Type:      uiDisplay.ChartTypeProgress,
+				AriaLabel: "Task progress",
 				Progress: uiDisplay.ChartProgressSettings{
 					Value:                  65,
 					ShouldShowPercentLabel: true,
 				},
 			})
 			@uiDisplay.Chart(uiDisplay.ChartSettings{
-				Type: uiDisplay.ChartTypeProgress,
+				Type:      uiDisplay.ChartTypeProgress,
+				AriaLabel: "Striped task progress",
 				Progress: uiDisplay.ChartProgressSettings{
 					Value:                  40,
 					IsStriped:              true,
@@ -781,7 +785,8 @@ templ ChartProgressExample() {
 				},
 			})
 			@uiDisplay.Chart(uiDisplay.ChartSettings{
-				Type: uiDisplay.ChartTypeProgress,
+				Type:      uiDisplay.ChartTypeProgress,
+				AriaLabel: "Capacity usage",
 				Progress: uiDisplay.ChartProgressSettings{
 					Value:                  82,
 					LabelPrefix:            "Used ",
@@ -795,13 +800,112 @@ templ ChartProgressExample() {
 				uiDisplay.ChartProgressSizeMd,
 			} {
 				@uiDisplay.Chart(uiDisplay.ChartSettings{
-					Type: uiDisplay.ChartTypeProgress,
+					Type:      uiDisplay.ChartTypeProgress,
+					AriaLabel: "Sized task progress " + size,
 					Progress: uiDisplay.ChartProgressSettings{
 						Value: 60,
 						Size:  size,
 					},
 				})
 			}
+		</div>
+	}
+}
+
+
+templ ChartProgressTooltipContent() {
+	<div class="flex items-center gap-2">
+		<i class="ph-bold ph-hard-drives text-secondary-300" aria-hidden="true"></i>
+		<span class="font-bold">72 GiB</span>
+		<span class="text-neutral-400">of 128 GiB used</span>
+	</div>
+}
+
+templ ChartProgressTooltipExample() {
+	{{
+		tooltipUsage := `@uiDisplay.Chart(uiDisplay.ChartSettings{
+	Type: uiDisplay.ChartTypeProgress,
+
+	// OptionalFields
+	Progress: uiDisplay.ChartProgressSettings{
+		Value:                  72,
+		MaxValue:               128,
+		ShouldShowPercentLabel: true,
+		Tooltip: uiDisplay.ChartProgressTooltipSettings{
+			Content:          "72 of 128 GiB used",
+			BackgroundColor:  "secondary-900",
+			TextColor:        "secondary-100",
+			RingColor:        "secondary-400",
+			RingThickness:    uiToolset.RingThicknessMd,
+			MinWidthClass:    "min-w-44",
+			MaxWidthClass:    "max-w-64",
+			MinHeightClass:   "min-h-8",
+			MaxHeightClass:   "max-h-24",
+			Position:         uiToolset.TooltipPositionBottom,
+		},
+	},
+})`
+	}}
+	@DemoExampleCard(
+		"Progress Tooltip",
+		"Progress.Tooltip shows a hover and focus tooltip without Vega. Content, ContentOneWayStatePath, and ContentHtml supply the text or markup. BackgroundColor, TextColor, RingColor, and RingThickness style the surface; MinWidthClass, MaxWidthClass, MinHeightClass, and MaxHeightClass size it; Position places it above or below the bar.",
+		"/display/chart.templ", tooltipUsage,
+	) {
+		<div
+			class="flex flex-col gap-3"
+			x-data="{quotaTooltip: '72 of 128 GiB used'}">
+			<div id="chart-progress-tooltip-demo">
+				@uiDisplay.Chart(uiDisplay.ChartSettings{
+					Type:      uiDisplay.ChartTypeProgress,
+					AriaLabel: "Storage quota",
+					Progress: uiDisplay.ChartProgressSettings{
+						Value:                  72,
+						MaxValue:               128,
+						Label:                  "72 of 128 GiB",
+						ShouldShowPercentLabel: true,
+						Tooltip: uiDisplay.ChartProgressTooltipSettings{
+							Content:         "72 of 128 GiB used",
+							BackgroundColor: "secondary-900",
+							TextColor:       "secondary-100",
+							RingColor:       "secondary-400",
+							RingThickness:   uiToolset.RingThicknessMd,
+							MinWidthClass:   "min-w-44",
+							MaxWidthClass:   "max-w-64",
+							MinHeightClass:  "min-h-8",
+							MaxHeightClass:  "max-h-24",
+							Position:        uiToolset.TooltipPositionBottom,
+						},
+					},
+				})
+			</div>
+			@uiDisplay.Chart(uiDisplay.ChartSettings{
+				Type:      uiDisplay.ChartTypeProgress,
+				AriaLabel: "Memory quota",
+				Progress: uiDisplay.ChartProgressSettings{
+					Value:                  35,
+					ShouldShowPercentLabel: true,
+					Tooltip: uiDisplay.ChartProgressTooltipSettings{
+						ContentOneWayStatePath: "quotaTooltip",
+						BackgroundColor:        "primary-900",
+						TextColor:              "primary-100",
+						Position:               uiToolset.TooltipPositionTop,
+					},
+				},
+			})
+			@uiDisplay.Chart(uiDisplay.ChartSettings{
+				Type:      uiDisplay.ChartTypeProgress,
+				AriaLabel: "Disk quota",
+				Progress: uiDisplay.ChartProgressSettings{
+					Value:                  35,
+					ShouldShowPercentLabel: true,
+					Tooltip: uiDisplay.ChartProgressTooltipSettings{
+						ContentHtml:     ChartProgressTooltipContent(),
+						BackgroundColor: "neutral-900",
+						RingColor:       "neutral-50/20",
+						Position:        uiToolset.TooltipPositionBottom,
+					},
+				},
+			})
 		</div>
 	}
 }
@@ -826,7 +930,8 @@ templ ChartProgressThresholdsExample() {
 		<div class="flex flex-col gap-3">
 			for _, value := range []float64{20, 55, 78, 87, 95} {
 				@uiDisplay.Chart(uiDisplay.ChartSettings{
-					Type: uiDisplay.ChartTypeProgress,
+					Type:      uiDisplay.ChartTypeProgress,
+					AriaLabel: "Threshold progress " + strconv.FormatFloat(value, 'f', -1, 64),
 					Progress: uiDisplay.ChartProgressSettings{
 						Value:                  value,
 						ShouldShowPercentLabel: true,
@@ -835,7 +940,8 @@ templ ChartProgressThresholdsExample() {
 			}
 			for _, value := range []float64{30, 65, 84} {
 				@uiDisplay.Chart(uiDisplay.ChartSettings{
-					Type: uiDisplay.ChartTypeProgress,
+					Type:      uiDisplay.ChartTypeProgress,
+					AriaLabel: "Custom threshold progress " + strconv.FormatFloat(value, 'f', -1, 64),
 					Progress: uiDisplay.ChartProgressSettings{
 						Value: value,
 						Thresholds: []uiDisplay.ChartProgressThresholdSettings{
@@ -848,7 +954,8 @@ templ ChartProgressThresholdsExample() {
 				})
 			}
 			@uiDisplay.Chart(uiDisplay.ChartSettings{
-				Type: uiDisplay.ChartTypeProgress,
+				Type:      uiDisplay.ChartTypeProgress,
+				AriaLabel: "Quota progress 12 of 24",
 				Progress: uiDisplay.ChartProgressSettings{
 					Value:    12,
 					MinValue: 8,
@@ -896,7 +1003,8 @@ templ ChartProgressBoundExample() {
 				uploadPercent: <span x-text="uploadPercent"></span>
 			</p>
 			@uiDisplay.Chart(uiDisplay.ChartSettings{
-				Type: uiDisplay.ChartTypeProgress,
+				Type:      uiDisplay.ChartTypeProgress,
+				AriaLabel: "Syncing",
 				Progress: uiDisplay.ChartProgressSettings{
 					IsIndeterminate: true,
 					Label:           "Syncing",
@@ -968,7 +1076,8 @@ templ ChartGaugeSemicircleExample() {
 		"/display/chart.templ", semicircleUsage,
 	) {
 		@uiDisplay.Chart(uiDisplay.ChartSettings{
-			Type: uiDisplay.ChartTypeGauge,
+			Type:      uiDisplay.ChartTypeGauge,
+			AriaLabel: "Memory load",
 			Gauge: uiDisplay.ChartGaugeSettings{
 				Value:        72,
 				IsSemicircle: true,
@@ -1087,7 +1196,8 @@ templ ChartProgressLabelSizeExample() {
 				"text-2xl",
 			} {
 				@uiDisplay.Chart(uiDisplay.ChartSettings{
-					Type: uiDisplay.ChartTypeProgress,
+					Type:      uiDisplay.ChartTypeProgress,
+					AriaLabel: "Progress label size " + labelTextSizeClass,
 					Progress: uiDisplay.ChartProgressSettings{
 						Value:                  65,
 						LabelTextSizeClass:     labelTextSizeClass,
@@ -1215,6 +1325,7 @@ templ ChartDemo() {
 			{Title: "Waffle", Icon: "ph-squares-four", Content: ChartWaffleExample()},
 			{Title: "Waffle Shape and Gap", Icon: "ph-circles-three", Content: ChartWaffleCellShapeExample()},
 			{Title: "Progress", Icon: "ph-spinner-gap", Content: ChartProgressExample()},
+			{Title: "Progress Tooltip", Icon: "ph-chat-circle-text", Content: ChartProgressTooltipExample()},
 			{Title: "Progress Thresholds", Icon: "ph-traffic-sign", Content: ChartProgressThresholdsExample()},
 			{Title: "Progress Bound Value", Icon: "ph-link", Content: ChartProgressBoundExample()},
 			{Title: "Progress Label Size", Icon: "ph-text-aa", Content: ChartProgressLabelSizeExample()},

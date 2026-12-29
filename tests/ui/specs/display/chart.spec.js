@@ -89,7 +89,10 @@ test.describe("Chart", () => {
       "div.fixed div.flex-row span.text-neutral-300",
     );
     await expect(tooltipRows.first()).toBeVisible();
-    await expect(tooltipRows).toHaveText(["Received (GiB)", "Transmitted (GiB)"]);
+    await expect(tooltipRows).toHaveText([
+      "Received (GiB)",
+      "Transmitted (GiB)",
+    ]);
   });
 
   test("@browser horizontal bars run the category axis down the left edge", async ({
@@ -409,6 +412,47 @@ test.describe("Chart progress", () => {
       "style",
       /width: 80%/,
     );
+  });
+
+  test("@browser the progress tooltip shows on hover and focus without Vega", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(
+      page,
+      chartSection,
+      "Progress Tooltip",
+    );
+    const bar = panel
+      .locator("#chart-progress-tooltip-demo [role=progressbar]")
+      .first();
+    const tooltipId = await bar.getAttribute("aria-describedby");
+    expect(tooltipId).toBeTruthy();
+    const tooltip = page.locator(`#${tooltipId}`);
+    await expect(tooltip).toHaveAttribute("role", "tooltip");
+    await expect(tooltip).toHaveText("72 of 128 GiB used");
+    await expect(tooltip).toHaveClass(/bg-secondary-900/);
+    await expect(tooltip).toHaveClass(/text-secondary-100/);
+    await expect(tooltip).toHaveClass(/ring-1.5 ring-secondary-400/);
+    await expect(tooltip).toHaveClass(/min-w-44/);
+    await expect(tooltip).toHaveClass(/max-w-64/);
+    await expect(tooltip).toHaveClass(/min-h-8/);
+    await expect(tooltip).toHaveClass(/max-h-24/);
+
+    await bar.scrollIntoViewIfNeeded();
+    await bar.hover();
+    await expect(tooltip).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect(tooltip).toBeHidden();
+
+    await bar.focus();
+    await expect(tooltip).toBeVisible();
+
+    const htmlBar = panel.locator("[role=progressbar]").nth(2);
+    const htmlTooltipId = await htmlBar.getAttribute("aria-describedby");
+    const htmlTooltip = page.locator(`#${htmlTooltipId}`);
+    await expect(htmlTooltip).toContainText("72 GiB");
+    await htmlBar.focus();
+    await expect(htmlTooltip).toBeVisible();
   });
 
   test("the indeterminate bar animates without a percent", async ({ page }) => {

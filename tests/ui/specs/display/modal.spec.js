@@ -255,7 +255,17 @@ test.describe("Modal", () => {
       .click();
     const modal = backdropWith(page, "Slots Modal");
     await expect(modal).toBeVisible();
+    await expect(
+      modal.getByRole("dialog", { name: "Slots Modal" }),
+    ).toBeVisible();
+    await expect(
+      modal.getByRole("button", { name: "Close modal" }),
+    ).toBeVisible();
     const closeButton = modal.locator("div.flex.items-center.gap-1 i.ph-x");
+    const betaBadge = modal.getByText("beta", { exact: true });
+    const closeBox = await closeButton.boundingBox();
+    const betaBox = await betaBadge.boundingBox();
+    expect(closeBox.x).toBeGreaterThanOrEqual(betaBox.x + betaBox.width);
     await closeButton.click();
     await expect(modal).toBeHidden();
   });
@@ -320,5 +330,125 @@ test.describe("Modal", () => {
       ).toBeLessThan(0.05);
     }
     await expect(reduceButton).toBeHidden();
+  });
+});
+
+test.describe("Modal dropdowns", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(`/index.html#${modalSection.slice(1)}`);
+    await openExamplePanel(page, modalSection, "Footer Form Submit");
+    await page
+      .locator(modalSection)
+      .getByRole("button", { name: "Open form modal" })
+      .click();
+    await expect(backdropWith(page, "Edit Profile")).toBeVisible();
+  });
+
+  function roleSelect(modal) {
+    return modal
+      .locator('div[x-data^="selectInput"]')
+      .filter({ has: modal.page().locator("legend", { hasText: "Role" }) });
+  }
+
+  function countrySelect(modal) {
+    return modal
+      .locator('div[x-data^="searchableSelectInput"]')
+      .filter({ has: modal.page().locator("legend", { hasText: "Country" }) });
+  }
+
+  test("@browser @smoke a select dropdown stays visible and anchored inside the scrollable modal", async ({
+    page,
+  }) => {
+    const modal = backdropWith(page, "Edit Profile");
+    const selectRoot = roleSelect(modal);
+    const trigger = selectRoot.locator("[role=button]").first();
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.click();
+    const dropdown = selectRoot.locator("ul").first();
+    await expect(dropdown).toBeVisible();
+
+    const geometry = async () => {
+      const triggerBox = await trigger.boundingBox();
+      const dropdownBox = await dropdown.boundingBox();
+      const viewport = page.viewportSize();
+      return { triggerBox, dropdownBox, viewport };
+    };
+    const initial = await geometry();
+    expect(initial.dropdownBox.x).toBeGreaterThanOrEqual(0);
+    expect(initial.dropdownBox.y).toBeGreaterThanOrEqual(0);
+    expect(
+      initial.dropdownBox.x + initial.dropdownBox.width,
+    ).toBeLessThanOrEqual(initial.viewport.width);
+    expect(
+      initial.dropdownBox.y + initial.dropdownBox.height,
+    ).toBeLessThanOrEqual(initial.viewport.height);
+    const lastOption = dropdown.getByText("Auditor", { exact: true });
+    await expect(lastOption).toBeVisible();
+    await lastOption.click();
+    await expect(dropdown).toBeHidden();
+    await expect(trigger).toContainText("Auditor");
+
+    await trigger.click();
+    await expect(dropdown).toBeVisible();
+    const middleScroller = modal.locator("div.flex-1.overflow-y-auto");
+    await middleScroller.evaluate((element) => {
+      element.scrollTop = 0;
+    });
+    await expect
+      .poll(async () => {
+        const triggerBox = await trigger.boundingBox();
+        const dropdownBox = await dropdown.boundingBox();
+        const anchorGapBelow = Math.abs(
+          dropdownBox.y - (triggerBox.y + triggerBox.height + 4),
+        );
+        const anchorGapAbove = Math.abs(
+          dropdownBox.y + dropdownBox.height - (triggerBox.y - 4),
+        );
+        return Math.min(anchorGapBelow, anchorGapAbove);
+      })
+      .toBeLessThan(2);
+
+    await page.setViewportSize({ width: 900, height: 520 });
+    await expect
+      .poll(async () => {
+        const updated = await geometry();
+        const anchored =
+          Math.abs(
+            updated.dropdownBox.y -
+              (updated.triggerBox.y + updated.triggerBox.height + 4),
+          ) < 2 ||
+          Math.abs(
+            updated.dropdownBox.y +
+              updated.dropdownBox.height -
+              (updated.triggerBox.y - 4),
+          ) < 2;
+        const insideViewport =
+          updated.dropdownBox.y >= 0 &&
+          updated.dropdownBox.y + updated.dropdownBox.height <=
+            updated.viewport.height;
+        return anchored && insideViewport;
+      })
+      .toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(dropdown).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test("@smoke a searchable select dropdown stays visible inside the scrollable modal", async ({
+    page,
+  }) => {
+    const modal = backdropWith(page, "Edit Profile");
+    const selectRoot = countrySelect(modal);
+    const combobox = selectRoot.locator("input[role=combobox]");
+    await combobox.scrollIntoViewIfNeeded();
+    await combobox.click();
+    await combobox.fill("Ger");
+    const listbox = selectRoot.locator("ul[role=listbox]");
+    await expect(listbox).toBeVisible();
+    const option = listbox.getByRole("option", { name: "Germany" });
+    await expect(option).toBeVisible();
+    await option.click();
+    await expect(listbox).toBeHidden();
+    await expect(combobox).toHaveValue("Germany");
   });
 });

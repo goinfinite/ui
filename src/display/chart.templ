@@ -76,7 +76,7 @@ templ chartScreenReaderTable(resolvedConfig chartConfig, ariaLabel string) {
 	</table>
 }
 
-templ chartProgress(componentSettings ChartSettings) {
+templ chartProgressBar(componentSettings ChartSettings, tooltipId string) {
 	{{ progressSettings := componentSettings.Progress }}
 	{{ progressBounds := progressSettings.boundsResolver() }}
 	{{ percent := progressSettings.percentResolver() }}
@@ -90,7 +90,7 @@ templ chartProgress(componentSettings ChartSettings) {
 	{{ labelTextColorClass := uiToolset.TextColorClassResolver(progressSettings.LabelTextColor, "text-neutral-100") }}
 	{{ labelTextSizeClass := chartProgressLabelTextSizeResolver(progressSettings.LabelTextSizeClass, progressSettings.Size) }}
 	{{ stripeColorClass := uiToolset.TextColorClassResolver(progressSettings.StripeColor, "text-neutral-50/20") }}
-	{{ widthClasses := uiToolset.NonEmptyClassJoiner([]string{"w-full", chartTextDefaulter(progressSettings.MinWidthClass, "min-w-20"), progressSettings.MaxWidthClass}) }}
+	{{ widthClasses := progressSettings.widthClassesResolver() }}
 	{{ heightClasses := uiToolset.NonEmptyClassJoiner([]string{sizeTokens.TrackHeight, progressSettings.MinHeightClass, progressSettings.MaxHeightClass}) }}
 	{{ stripeBackgroundStyle := "" }}
 	if progressSettings.IsStriped {
@@ -120,6 +120,10 @@ templ chartProgress(componentSettings ChartSettings) {
 	<div
 		class={ "relative shrink-0 overflow-hidden rounded-full " + widthClasses + " " + heightClasses + " " + trackColorClass }
 		role="progressbar"
+		if tooltipId != "" {
+			tabindex="0"
+			aria-describedby={ tooltipId }
+		}
 		if componentSettings.AriaLabel != "" {
 			aria-label={ componentSettings.AriaLabel }
 		}
@@ -172,6 +176,68 @@ templ chartProgress(componentSettings ChartSettings) {
 			</div>
 		}
 	</div>
+}
+
+templ chartProgress(componentSettings ChartSettings) {
+	{{ progressTooltip := componentSettings.Progress.Tooltip }}
+	{{ hasTooltip := progressTooltip.Content != "" || progressTooltip.ContentHtml != nil || progressTooltip.ContentOneWayStatePath != "" }}
+	if !hasTooltip {
+		@chartProgressBar(componentSettings, "")
+	}
+	if hasTooltip {
+		@uiToolset.TooltipAlpineStateOnce.Once()
+		{{ tooltipId := generateChartProgressTooltipId() }}
+		{{ tooltipPosition := chartTextDefaulter(progressTooltip.Position, uiToolset.TooltipPositionTop) }}
+		{{
+			tooltipSurfaceClasses := uiToolset.TooltipSurfaceClassesResolver(
+				uiToolset.TooltipSurfaceSettings{
+					BackgroundColor: progressTooltip.BackgroundColor,
+					TextColor:       progressTooltip.TextColor,
+					RingColor:       progressTooltip.RingColor,
+					RingThickness:   progressTooltip.RingThickness,
+					MinWidthClass:   progressTooltip.MinWidthClass,
+					MaxWidthClass:   progressTooltip.MaxWidthClass,
+					MinHeightClass:  progressTooltip.MinHeightClass,
+					MaxHeightClass:  progressTooltip.MaxHeightClass,
+				},
+			)
+		}}
+		{{ widthClasses := componentSettings.Progress.widthClassesResolver() }}
+		<div
+			class={ "relative " + widthClasses }
+			x-data={ templ.JSFuncCall("tooltip", tooltipPosition) }
+		>
+			<div
+				x-ref="trigger"
+				class="relative w-full"
+				@mouseenter="showTooltip()"
+				@mouseleave="hideTooltip()"
+				@focusin="showTooltip()"
+				@focusout="hideTooltip()"
+			>
+				@chartProgressBar(componentSettings, tooltipId)
+			</div>
+			<template x-teleport="body">
+				<div
+					x-ref="tooltip"
+					id={ tooltipId }
+					role="tooltip"
+					:style="resolvedTooltipStyle"
+					class={ tooltipSurfaceClasses }
+					if progressTooltip.ContentOneWayStatePath != "" {
+						x-text={ progressTooltip.ContentOneWayStatePath }
+					}
+				>
+					if progressTooltip.ContentHtml != nil {
+						@progressTooltip.ContentHtml
+					}
+					if progressTooltip.Content != "" {
+						{ progressTooltip.Content }
+					}
+				</div>
+			</template>
+		</div>
+	}
 }
 
 templ chartGaugeArcShape(

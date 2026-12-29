@@ -133,7 +133,14 @@ templ ModalUnresizableExample() {
 
 	// OptionalFields
 	IsUnresizable: true,
-	OnResizeFunc:  "resizeCount = resizeCount + 1",
+})
+
+@uiDisplay.Modal(uiDisplay.ModalSettings{
+	MiddleContent: ModalDemoContent(),
+	Title:         "Resize-Tracked Modal",
+
+	// OptionalFields
+	OnResizeFunc: "resizeCount = resizeCount + 1",
 })`
 	}}
 	@DemoExampleCardStacked(
@@ -258,6 +265,24 @@ templ ModalFooterFormContent() {
 			Label:           "Timezone",
 			TwoWayStatePath: "profileTimezone",
 		})
+		@uiForm.SelectInput(uiForm.SelectInputSettings{
+			InputName: "role",
+			Label:     "Role",
+			FlatOptions: []string{
+				"SuperAdmin", "Admin", "Editor", "Viewer",
+				"Billing", "Support", "Auditor",
+			},
+			TwoWayStatePath: "profileRole",
+		})
+		@uiForm.SearchableSelectInput(uiForm.SearchableSelectInputSettings{
+			InputName: "country",
+			Label:     "Country",
+			FlatOptions: []string{
+				"Argentina", "Australia", "Brazil", "Canada",
+				"Chile", "China", "France", "Germany",
+			},
+			TwoWayStatePath: "profileCountry",
+		})
 	</form>
 }
 
@@ -305,7 +330,7 @@ templ ModalFooterFormExample() {
 	}}
 	@DemoExampleCardStacked(
 		"Footer Form Submit",
-		"The form renders in MiddleContent. The save button sits in FooterContent, stays visible while the form scrolls, and submits the form through FormId.",
+		"The form renders in MiddleContent. The save button sits in FooterContent, stays visible while the form scrolls, and submits the form through FormId. The select and searchable select dropdowns stay visible and anchored inside the compact scrollable modal.",
 		"/display/modal.templ", footerFormUsage,
 	) {
 		<div
@@ -317,6 +342,8 @@ templ ModalFooterFormExample() {
 				profileTeam: 'Platform',
 				profileLocation: 'London',
 				profileTimezone: 'UTC',
+				profileRole: 'SuperAdmin',
+				profileCountry: 'Brazil',
 			}"
 		>
 			@uiControl.Button(uiControl.ButtonSettings{
