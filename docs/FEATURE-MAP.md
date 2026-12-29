@@ -8,7 +8,7 @@ Single-line text input with configurable type (text, email, number, date, passwo
 
 **Flow:**
 
-1. `src/form/inputField.templ` — Component definition with InputFieldSettings struct exposing InputType, Label, LabelOneWayStatePath, TextCase, TwoWayStatePath, Value, Size, optional affixes, affix width percentages, AffixRightComponent for an arbitrary right-edge component, and InputTypeExpression for a runtime type; LabelOneWayStatePath renders the legend, the placeholder, and the accessible name with Alpine bindings, while Label remains the static fallback
+1. `src/form/inputField.templ` — Component definition with InputFieldSettings struct exposing InputType, Label, LabelOneWayStatePath, TextCase, TwoWayStatePath, Value, Size, optional affixes, affix width percentages, AffixRightComponent for an arbitrary right-edge component, and InputTypeExpression for a runtime type; LabelOneWayStatePath renders the legend, the placeholder, and the accessible name with Alpine bindings, while Label remains the static fallback; the empty-state checks treat only an empty string, null, or undefined as empty so numeric zero keeps the legend and spacing
 2. `src/form/inputHint.templ` — Shared hint renderer for the tooltip and description display modes
 3. `src/form/inputField_templ.go` — Compiled templ output rendering HTML input with Alpine.js binding and Tailwind styling
 
@@ -20,7 +20,7 @@ Password field with a reveal toggle, an optional random password generator, an o
 
 **Flow:**
 
-1. `src/form/passwordInput.templ` — PasswordInputSettings, the rules resolver (length range, generation length, character classes), the criteria-item resolver, the reveal and generate action buttons rendered as uiControl.Button with padding and min-width/min-height constraints and a boxed or plain style (ActionButtonStyle), the Caps Lock hint with its key and focus handlers, custom text, one-way text path, text color, text case, and hide setting, the meter with its color settings, the LabelOneWayStatePath passthrough, and the InputField composition
+1. `src/form/passwordInput.templ` — PasswordInputSettings, the rules resolver (length range, generation length, character classes), the criteria-item resolver, the reveal and generate action buttons rendered as uiControl.Button with padding and min-width/min-height constraints and a boxed or plain style (ActionButtonStyle), the Caps Lock hint with its key and focus handlers, custom text, one-way text path, text color, text case, and hide setting, the meter with its color settings, the LabelOneWayStatePath passthrough, the action-button color, ring, text, tooltip background, and icon settings, and the InputField composition
 2. `src/form/passwordInputState.js` — Alpine data component: reveal flag, Caps Lock flag and its key-event and focusout updates, strength percentage, per-criterion flags, the generator call, and the clipboard copy with a language-matched toast that ends with an exclamation mark
 3. `src/import/toolset/randomPassword.js` — `createRandomPassword(options)` with configurable length and character classes; guarantees one character from each selected class
 4. `src/form/passwordInput_test.go` — Table-driven tests for the rules and criteria resolvers plus the rendered actions and meter
@@ -48,8 +48,8 @@ Dropdown select component with support for flat string options, label-value pair
 **Flow:**
 
 1. `src/form/selectInput.templ` — Component definition with SelectInputSettings struct (including IsMultiSelect, InputId, LabelOneWayStatePath, OptionsOneWayStatePath, the Trigger style group, SelectedIconColor, and the dropdown border and radius), SelectLabelValueOption data structure, the option checkbox and option icon renderers, the dynamic x-for option rows, and the dropdown height and MaxVisibleOptions settings; LabelOneWayStatePath binds the legend and empty trigger text, OptionsOneWayStatePath replaces the static option lists and reads plain values or value/label objects from Alpine state, the selected-display presence and empty-state checks keep a zero value visible, dynamic single and multi select keep the option's original value type, the loop aliases derive from the bound state path and OnChangeFunc, and each single-select radio handles its own change assignment so the event bubbles
-2. `src/form/selectInputState.js` — Alpine.js data component for the select dropdown: the shared dropdown controller (open toggle, checked-row focus, close with focus return, and commit), the multi-select summary formatter, the typed multi-select toggle that stores original option values, the strict-identity option matcher, and the dynamic option label resolvers for single and multi mode, including the string fallback for unmatched multi-select values
-3. `src/import/toolset/selectDropdown.js` — Shared open-upward decision that measures the space above and below the trigger, bounded by the viewport and every clipping ancestor, so the list never opens downward into an overflow-hidden container; also the shared dropdown controller that drives the open, the focus, the close with focus return, and the commit for every custom dropdown
+2. `src/form/selectInputState.js` — Alpine.js data component for the select dropdown: the shared dropdown controller (open toggle, checked-row focus, close with focus return, commit, fixed-viewport positioning, and scroll/resize anchoring), the multi-select summary formatter, the typed multi-select toggle that stores original option values, the strict-identity option matcher, and the dynamic option label resolvers for single and multi mode, including the string fallback for unmatched multi-select values
+3. `src/import/toolset/selectDropdown.js` — Shared fixed-viewport dropdown positioning that measures the trigger against the viewport, chooses above or below by available space, caps the height inside the viewport, and keeps the list anchored on scroll and resize; also the shared dropdown controller that drives the open, the focus, the close with focus return, and the commit for every custom dropdown
 4. `src/form/selectDropdown.go` — Shared dropdown surface classes with the optional border color and radius, the dropdown height classes resolver, the MaxVisibleOptions height style with the row height of each dropdown family, and the label-value option values resolver
 5. `src/form/inputHint.templ` — Shared hint renderer for the tooltip and description display modes
 6. `src/form/selectInput_templ.go` — Compiled output rendering select with native radio or checkbox options, an embedded JSON script for label lookup and the multi-select summary, and Alpine.js state management
@@ -81,8 +81,8 @@ Dropdown with a filter box that narrows local options in place, a clear button, 
 1. `src/form/searchableSelectInput.templ` — SearchableSelectInputSettings with the LabelOneWayStatePath legend, empty placeholder, and accessible-name binding, and the shared shell, trigger, filter input, action icons, selected labels, selected tags with tag color settings, local option rows, and local dropdown
 2. `src/form/searchableSelectInput.go` — The client config types and resolvers (normalized items, multi-select and custom-value flags, remote settings, the selection presentation), plus the selection, toggle, clear, custom-value, tag-remove, tag-backspace, and selected-state expression builders
 3. `src/form/searchableSelectInputState.js` — Shared Alpine data component: filter, visibility, No matches, selected-label lookup, and the remote fetch lifecycle
-4. `src/import/toolset/selectDropdown.js` — Shared open-upward decision that measures the space above and below the trigger, bounded by the viewport and every clipping ancestor
-5. `src/form/selectDropdown.go` — Shared dropdown surface classes with the optional border color and radius, and the open-list height settings
+4. `src/import/toolset/selectDropdown.js` — Shared fixed-viewport dropdown positioning and controller shared by SelectInput, DualSelectInput, SearchableSelectInput, and RemoteSearchableSelectInput
+5. `src/form/selectDropdown.go` — Shared fixed-position dropdown surface classes with the optional border color and radius, and the open-list height settings
 6. `src/form/searchableSelectInput_test.go` — Tests for the item and presentation resolvers, the expression builders, and the rendered dropdown
 7. `src/form/searchableSelectInput_templ.go` — Compiled output
 
@@ -210,14 +210,14 @@ Interactive button component with customizable label, icons (left/right/top usin
 
 ## Number Range Input Field
 
-Number box and slider bound to one state path. The box edits a local draft and commits on change: it clamps the draft to min/max, snaps it to the step, and writes a number to the path. The slider writes the path directly. The slider renders always, hides below a 24rem container, or never renders. The slider takes its appearance from the uiControl RangeSlider thumb and track settings.
+Number box and slider with optional separate input and slider bounds, steps, and state paths. The box edits a local draft and commits on change: it clamps the draft to the input bounds, snaps it to the input step, and writes a number to the input path. The slider stays clamped to its own bounds and writes back to the input path; an input value above the slider max is preserved. Optional live sync moves the slider on input while the commit waits for change. The slider renders always, hides below a 24rem container, or never renders, and takes its appearance from the uiControl RangeSlider thumb and track settings, including tick labels.
 
 **Flow:**
 
-1. `src/form/numberRangeInputField.templ` — Settings, bounds defaults, the box and slider sub-templates, the slider display layout, the LabelOneWayStatePath forwarding to the number box and slider accessible name, and the thumb and track appearance passthrough
-2. `src/form/numberRangeInputFieldState.js` — Alpine draft sync and the clamp-and-snap commit
+1. `src/form/numberRangeInputField.templ` — Settings, input and slider bound resolvers, state-path defaults, the box and slider sub-templates, the slider display layout, live-sync wiring, the LabelOneWayStatePath forwarding to the number box and slider accessible name, and the thumb and track appearance passthrough
+2. `src/form/numberRangeInputFieldState.js` — Alpine draft, local slider value, path synchronization, clamp-and-snap commit, and optional live typed-value slider update
 3. `src/form/inputField.templ` — Renders the number box, the unit affix, and the floating label
-4. `src/control/rangeSlider.templ` — Renders the slider and clamps the path on writes
+4. `src/control/rangeSlider.templ` — Renders the slider, clamps its own value, and draws tick marks and text tick labels
 
 ---
 
@@ -265,11 +265,11 @@ Repeatable table of rows built from column definitions. Each cell renders throug
 
 ## Range Slider
 
-Input range slider control with min/max constraints, step values, bidirectional Alpine.js state binding for numeric input, optional tick marks, value bubbles with an always or hover display mode, an optional track hover tooltip that previews the value under the pointer, and static or one-way-state accessible names for single and dual thumbs.
+Input range slider control with min/max constraints, step values, bidirectional Alpine.js state binding for numeric input, optional tick marks and text tick labels, value bubbles with an always or hover display mode, an optional track hover tooltip that previews the value under the pointer, and static or one-way-state accessible names for single and dual thumbs.
 
 **Flow:**
 
-1. `src/control/rangeSlider.templ` — Component definition with RangeSliderSettings struct supporting single and dual thumb state paths and the AriaLabelOneWayStatePath thumb binding
+1. `src/control/rangeSlider.templ` — Component definition with RangeSliderSettings struct supporting single and dual thumb state paths, the AriaLabelOneWayStatePath thumb binding, and RangeSliderTrackTickLabelSettings text labels positioned by track value
 2. `src/control/rangeSlider_templ.go` — Compiled output rendering input[type="range"] with custom styling and state binding
 
 ---
@@ -280,22 +280,22 @@ Dismissible alert component with title, description, icons (left/right), and var
 
 **Flow:**
 
-1. `src/display/alert.templ` — Component definition with AlertSettings struct exposing variants, sizes, and icon options
+1. `src/display/alert.templ` — Component definition with AlertSettings struct exposing variants, sizes, icon options, and IsDense for compact p-2 gap-2 padding with an aligned icon offset
 2. `src/display/alert_templ.go` — Compiled output rendering alert box with Tailwind styling and optional close button
 
 ---
 
 ## Chart
 
-Line, area, bar, horizontal bar, pie, donut, radial bar, sunburst, parliament, and waffle charts drawn with plain Vega, plus a progress bar and a gauge drawn without Vega. The settings split by chart kind: the shared settings hold the X axis, the series, the legend, and the tooltip, while the type-specific options live in a Cartesian, a Slices, a Waffle, a Sunburst, a Parliament, a Progress, or a Gauge group. Slices is the group every donut-like variation reads: the donut, the pie, the radial bar, the sunburst, the parliament, and the waffle, so the donut stays one type constant among them. A pie is a donut with a forced zero hole and a hidden center label, and each slice labels its share of the total at its midpoint. A radial bar is a circular bar chart that grows each category from the Slices hole to the outer edge; each bar labels its share of the largest value at its midpoint. A sunburst draws a category ring and a child ring over one synthetic hierarchy root, where each category arc spans the sum of its children; each arc labels its share of the total, and a child arc its share of its category. Every in-fill slice label sits on a rounded pill whose background is a customizable token. A parliament dots one seat per value over concentric semicircle rows in contiguous party blocks, with a configurable dot shape, dot gap, and dot size. A waffle tiles a grid of equal cells by each category's share of the total, with a configurable cell shape and gap. A horizontal bar swaps the category and value axes while `XAxis` keeps naming the category. Colors are Tailwind tokens. The Vega types support stacking, area fills, markers, line dashes, an empty state, a screen-reader table, and live rows from an Alpine path with a row cap; the progress type supports thresholds, bounds, min and max size classes, a label text size class, an indeterminate animation, diagonal stripes, label affixes, a percent or fixed label, a one-way bound value path, and a label pill with a customizable background; the gauge type supports colored bands, a semicircle mode, a center label with configurable value and label text sizes and a text offset away from the pivot, tick marks with labels placed outside or inside the track, configurable arc and needle geometry, and custom colors including the needle.
+Line, area, bar, horizontal bar, pie, donut, radial bar, sunburst, parliament, and waffle charts drawn with plain Vega, plus a progress bar and a gauge drawn without Vega. The settings split by chart kind: the shared settings hold the X axis, the series, the legend, and the tooltip, while the type-specific options live in a Cartesian, a Slices, a Waffle, a Sunburst, a Parliament, a Progress, or a Gauge group. Slices is the group every donut-like variation reads: the donut, the pie, the radial bar, the sunburst, the parliament, and the waffle, so the donut stays one type constant among them. A pie is a donut with a forced zero hole and a hidden center label, and each slice labels its share of the total at its midpoint. A radial bar is a circular bar chart that grows each category from the Slices hole to the outer edge; each bar labels its share of the largest value at its midpoint. A sunburst draws a category ring and a child ring over one synthetic hierarchy root, where each category arc spans the sum of its children; each arc labels its share of the total, and a child arc its share of its category. Every in-fill slice label sits on a rounded pill whose background is a customizable token. A parliament dots one seat per value over concentric semicircle rows in contiguous party blocks, with a configurable dot shape, dot gap, and dot size. A waffle tiles a grid of equal cells by each category's share of the total, with a configurable cell shape and gap. A horizontal bar swaps the category and value axes while `XAxis` keeps naming the category. Colors are Tailwind tokens. The Vega types support stacking, area fills, markers, line dashes, an empty state, a screen-reader table, and live rows from an Alpine path with a row cap; the progress type supports thresholds, bounds, min and max size classes, a label text size class, an indeterminate animation, diagonal stripes, label affixes, a percent or fixed label, a one-way bound value path, a label pill with a customizable background, and a hover/focus tooltip with text, HTML, or one-way path content and shared surface and size settings, without Vega; the gauge type supports colored bands, a semicircle mode, a center label with configurable value and label text sizes and a text offset away from the pivot, tick marks with labels placed outside or inside the track, configurable arc and needle geometry, and custom colors including the needle.
 
 **Flow:**
 
-1. `src/display/chart.go` — The shared settings and the per-kind Cartesian, Slices (the slice label color and pill background), Waffle (cell count, column count, cell shape, cell gap), Sunburst (the child row key), Parliament (row count, dot shape, dot gap, dot size), Progress, and Gauge (including the tick position) groups, the private wire structs with their JSON tags, the type resolver, the config resolver with defaults and option checks, the legend and tooltip classes, the progress and gauge resolvers, and the color token collector
+1. `src/display/chart.go` — The shared settings and the per-kind Cartesian, Slices (the slice label color and pill background), Waffle (cell count, column count, cell shape, cell gap), Sunburst (the child row key), Parliament (row count, dot shape, dot gap, dot size), Progress (including ChartProgressTooltipSettings), and Gauge (including the tick position) groups, the private wire structs with their JSON tags, the type resolver, the config resolver with defaults and option checks, the legend and tooltip classes, the progress and gauge resolvers, and the color token collector
 2. `src/display/chart.templ` — The progress and gauge markup branches, then the JSON config script, legend, canvas, empty state, tooltip, color probes, and table markup
 3. `src/display/chartState.js` — Color probe reader, Vega spec builders per chart type with orientation-aware scales, axes, and bar channels, the pie, radial bar, and sunburst percentage labels over their pill backgrounds, the parliament dot and waffle cell shape channels, the progress Alpine data, the validated palette, the Vega view lifecycle outside Alpine state, the rows watch, and the tooltip handler
 4. `src/import/import.templ` — HeadTagsVega loads Vega once for the page, usually from the layout head
-5. `demo/chartDemo.templ` and `demo/chartDemoState.js` — Live streaming area chart and the line, bar, horizontal bar, stacked, donut (with the center label), pie, radial bar, sunburst, parliament, parliament dot shape, waffle, waffle shape and gap, progress, progress thresholds, progress bound value, gauge, gauge semicircle, gauge ticks, appearance, and empty examples
+5. `demo/chartDemo.templ` and `demo/chartDemoState.js` — Live streaming area chart and the line, bar, horizontal bar, stacked, donut (with the center label), pie, radial bar, sunburst, parliament, parliament dot shape, waffle, waffle shape and gap, progress, progress tooltip, progress thresholds, progress bound value, gauge, gauge semicircle, gauge ticks, appearance, and empty examples
 
 ---
 
@@ -415,7 +415,7 @@ Horizontal and vertical tab headers bound to one selected value, with per-tab la
 
 ## Filter Bar
 
-Standalone filter bar that renders one editor per declared filter (text contains, enum select, multi-enum select, number range, date range), shows active filters as removable chips while at least one filter is active, and resets everything with clear-all. A multi-enum filter holds an array and the refresh URL repeats its parameter once per selected value.
+Standalone filter bar that renders one editor per declared filter (text contains, enum select, multi-enum select, number range, date range), shows active filters as removable chips while at least one filter is active, and resets everything with clear-all. A multi-enum filter holds an array and the refresh URL repeats its parameter once per selected value. `MatchPattern` takes `equals`, `contains`, `begins-with`, or `ends-with`; active filters with a pattern add `matchPatterns=<field>:<pattern>;...` to the refresh URL, using `QueryParamName` or `Key` as the field.
 
 **Flow:**
 
@@ -429,14 +429,14 @@ Standalone filter bar that renders one editor per declared filter (text contains
 
 ## Data Table
 
-Generic server-driven table taking column definitions and rows. Adds sortable headers that pin to the scroll viewport by default, row selection with bulk actions, the filter bar, a default search box, header action slots, a pagination footer, loading and error states, and refresh from a query URL template. Uses `htmx.ajax` when HTMX is present and a `fetch` fallback otherwise.
+Generic server-driven table taking column definitions and rows. Adds sortable headers that pin to the scroll viewport by default, row selection with bulk actions, the filter bar, a default search box, header action slots, a pagination footer or a cursor Load more mode, loading and error states, and refresh from a query URL template. Uses `htmx.ajax` when HTMX is present and a `fetch` fallback otherwise.
 
 **Flow:**
 
-1. `src/structural/dataTable.templ` — Generic component (DataTable[T]) with DataTableSettings and DataTableColumnSettings; renders the filter bar, toolbar, table region, error row, and pagination; FilterChipStyle forwards to the shared filter bar; the settings script renders inside the component root; the scroll viewport carries `data-ui-data-table-scroll`
-2. `src/structural/dataTable.go` — DataTableSettings and DataTableColumnSettings types with their methods (client settings, id, page size, pagination label, density, text case, checkbox shape, checkbox size, row stripe, root class, sticky header class, scroll container class), the named density and sort-direction types, and the URL placeholder constants. The shared TextAlignment type serves the DataTable column alignment; the shared HorizontalAlignment type serves the search box. PageNumber is zero-based and ShouldUseOneBasedPageDisplay changes only the strip labels. The `Initial*` fields seed client state; `HeaderClass`, `CellClass`, `RowClassResolver`, and `IsStriped` carry styling; `StickyHeaderBackgroundColor` paints the pinned header and `ItemsPerPageDropdownBackgroundColor` paints the items-per-page menu; the root never clips a child dropdown, and the scroll container rounds its top corners when the table body touches the root's top edge; `MinWidthClass` and `MaxWidthClass` size the surface; `MinHeightClass`, `MaxHeightClass`, and `MaxVisibleRows` size the scroll viewport; `IsHeaderStatic` unpins the header; `CheckboxCheckedColor` and `CheckboxUncheckedColor` carry the selection color
-3. `src/structural/dataTableState.js` — Alpine data component: debounces refreshes, swaps the region carrying `data-ui-data-table`, owns selection and sort helpers, and measures the scroll viewport to show `MaxVisibleRows` rows; builds the refresh URL through `UiToolset.ServerFragmentRefreshComponent.refreshUrlBuilder`
-4. `src/structural/serverFragmentRefreshComponentState.js` — Shared refresh helpers, all under `UiToolset.ServerFragmentRefreshComponent`: the refresh URL builder, the fragment fetcher, and the lifecycle (settings resolver, event watcher, error handler attacher, handler detacher, request debouncer, failure handler, loading clearer)
+1. `src/structural/dataTable.templ` — Generic component (DataTable[T]) with DataTableSettings and DataTableColumnSettings; renders the filter bar, toolbar, table region, error row, and pagination or the Load more footer with local error and retry; FilterChipStyle forwards to the shared filter bar; the settings script renders inside the component root; the scroll viewport carries `data-ui-data-table-scroll` and the region carries the load-more cursor and has-more attributes
+2. `src/structural/dataTable.go` — DataTableSettings and DataTableColumnSettings types with their methods (client settings, id, page size, pagination label, density, text case, checkbox shape, checkbox size, row stripe, root class, sticky header class, scroll container class), the named density and sort-direction types, and the URL placeholder constants including `DataTableUrlPlaceholderCursor`. The shared TextAlignment type serves the DataTable column alignment; the shared HorizontalAlignment type serves the search box. PageNumber is zero-based and ShouldUseOneBasedPageDisplay changes only the strip labels. The `Initial*` fields seed client state; `HeaderClass`, `CellClass`, `RowClassResolver`, and `IsStriped` carry styling; `StickyHeaderBackgroundColor` paints the pinned header and `ItemsPerPageDropdownBackgroundColor` paints the items-per-page menu; the root never clips a child dropdown, and the scroll container rounds its top corners when the table body touches the root's top edge; `MinWidthClass` and `MaxWidthClass` size the surface; `MinHeightClass`, `MaxHeightClass`, and `MaxVisibleRows` size the scroll viewport; `IsHeaderStatic` unpins the header; `CheckboxCheckedColor` and `CheckboxUncheckedColor` carry the selection color
+3. `src/structural/dataTableState.js` — Alpine data component: debounces refreshes, swaps the region carrying `data-ui-data-table`, appends rows in Load more mode while keeping current rows, tracks the next cursor and has-more state, resets them on filter/search/sort changes, shows a local load-more error, owns selection and sort helpers, and measures the scroll viewport to show `MaxVisibleRows` rows; builds the refresh URL through `UiToolset.ServerFragmentRefreshComponent.refreshUrlBuilder`
+4. `src/structural/serverFragmentRefreshComponentState.js` — Shared refresh helpers, all under `UiToolset.ServerFragmentRefreshComponent`: the refresh URL builder with cursor placeholders and match-pattern output, the fragment fetcher, and the lifecycle (settings resolver, event watcher, error handler attacher, handler detacher, request debouncer, failure handler, loading clearer)
 5. `src/structural/pagination.templ` — Table footer pagination with the items-per-page selector and its configurable menu background
 6. `src/structural/filterBar.templ` — Table filter bar
 7. `src/structural/dataTable_templ.go` — Compiled output
@@ -538,11 +538,11 @@ Consolidated export of all third-party library dependencies (Alpine.js, UnoCSS r
 
 ## JavaScript Toolset
 
-Bundled utility functions for client-side operations: random password generation, Unix timestamp formatting, the select-dropdown open-upward decision, loading overlay toggle, JSON AJAX requests, API response message resolution, and Alpine.js lifecycle hooks.
+Bundled utility functions for client-side operations: random password generation, Unix timestamp formatting, the fixed-viewport select-dropdown positioning and controller, loading overlay toggle, JSON AJAX requests, API response message resolution, and Alpine.js lifecycle hooks.
 
 **Flow:**
 
-1. `src/import/toolset/index.js` — UiToolset assembly; sibling files own one concern each: Alpine state registration, loading overlay, API response resolution, JsonAjax, password generation, Unix timestamp formatting, and the select-dropdown open-upward resolver
+1. `src/import/toolset/index.js` — UiToolset assembly; sibling files own one concern each: Alpine state registration, loading overlay, API response resolution, JsonAjax, password generation, Unix timestamp formatting, and the select-dropdown positioning resolver and controller
 2. `src/import/toolset/unixTimestamp.js` — UnixTimestamp.ToIsoDate and UnixTimestamp.ToRfc1123; both take Unix seconds, format in UTC, and reject a non-number or a year outside 0000-9999 with InvalidUnixTimestamp
 3. `src/import/import.templ` — HeadTagsToolset() component concatenating the toolset files and embedding the minified result in a script tag via MinifierTemplateJs()
 4. `src/toolset/minifier.go` — esbuild-based minifier called by MinifierTemplateJs() to minify JS before rendering
@@ -608,7 +608,7 @@ Build-time HTML generation showcasing all UI components with usage examples and 
 
 **Flow:**
 
-1. `demo/demo.go` — `demoGenerator` renders DemoIndex() to docs/index.html, the advanced example panels to one JSON asset per component section in docs/assets/advancedExamples/, and the data table and carousel refresh fragments to one JSON asset each in docs/assets/, writing each output only when its content changed
+1. `demo/demo.go` — `demoGenerator` renders DemoIndex() to docs/index.html, the advanced example panels to one JSON asset per component section in docs/assets/advancedExamples/, and the data table, data table load more, and carousel refresh fragments to one JSON asset each in docs/assets/, writing each output only when its content changed
 2. `demo/demoIndex.templ` plus one `demo/*Demo.templ` file per component, framed by `demo/demoExample.templ` — Page structure, sidebar navigation, and every usage example
 3. `demo/advancedExamples.go` — Render-time registry that swaps each advanced example panel for a placeholder and renders the panel alone into its section asset
 4. `demo/advancedExampleLoader.js` — Browser-side loader that inserts a panel from its section asset on the first open

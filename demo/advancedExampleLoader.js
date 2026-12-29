@@ -5,14 +5,16 @@
 
   function fetchPanelsAsset(assetPath) {
     if (!assetRequests.has(assetPath)) {
-      const assetRequest = fetch(assetPath).then((response) => {
-        if (!response.ok) {
-          throw new Error(
-            `AdvancedExampleAssetFetchFailed (${assetPath}): ${response.status}`,
-          );
-        }
-        return response.json();
-      });
+      const assetRequest = fetch(assetPath, { cache: "no-cache" }).then(
+        (response) => {
+          if (!response.ok) {
+            throw new Error(
+              `AdvancedExampleAssetFetchFailed (${assetPath}): ${response.status}`,
+            );
+          }
+          return response.json();
+        },
+      );
       assetRequests.set(assetPath, assetRequest);
     }
     return assetRequests.get(assetPath);

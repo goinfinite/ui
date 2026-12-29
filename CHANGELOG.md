@@ -1,6 +1,30 @@
 # Changelog
 
 ```log
+0.4.0 - 2026/12/28
+feat: add unpaginated Load more mode to DataTable with cursor placeholder, row appending, local retry, and reset on filter/search changes
+feat: add FilterSettings.MatchPattern and emit matchPatterns from active filters in refresh URLs
+feat: add ChartProgressTooltipSettings and render the shared hover/focus tooltip on progress charts without Vega
+feat: add IsDense to Alert for compact padding, gap, and icon alignment
+feat: add separate input/slider bounds, state paths, live input sync, and tick text labels to NumberRangeInputField and RangeSlider
+feat: add ActionButtonTooltipBackgroundColor to PasswordInput and pass it to both action button tooltips
+fix: keep the InputField floating legend and spacing visible for numeric zero and treat only empty values as empty
+fix: position select dropdowns in the fixed viewport layer
+feat: add HTML content and size classes to ChartProgressTooltipSettings and its own demo
+feat: expose PasswordInput action button colors, ring, text, and icon settings
+fix: place custom modal header actions beside the header content
+fix: keep slider-driven number range values inside input bounds and steps
+fix: recalculate select dropdown position when filtered or remote options change
+fix: invalidate deferred dropdown opening on close and destroy
+fix: process HTMX in appended load-more rows and block load more after refresh failure
+fix: clear range slider tick labels from bottom bubbles and bounds icons
+fix: keep progress tooltip wrapper width
+test: cover load more, match patterns, progress tooltips, dense alerts, and number range bounds and tick labels
+test: cover password tooltips, numeric-zero input values, and modal dropdown positioning
+fix: name modal dialogs and their action buttons, and align demo records and chart labels
+docs: add a FilterBar match-pattern demo with a live refresh URL preview
+docs: update the readmes, contexts, feature map, and demo page
+
 0.3.3 - 2026/10/28
 fix: remove the plaintext password readouts from the demo, make the modal save-request test deterministic, move the countdown restart control beside the triggered countdown, and show a zero dynamic SelectInput value in the trigger
 fix: let the MultiColumnRepeatableFieldset bulk edit round-trip delimiters, newlines, and literal backslashes, reject conflicting delimiters, keep properties outside the columns on the bound rows, and leave unchanged cells with their original value and type
