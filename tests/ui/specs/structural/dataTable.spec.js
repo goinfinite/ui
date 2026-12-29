@@ -135,7 +135,9 @@ test.describe("DataTable @structural", () => {
     await expect(createdAtHeader).toHaveAttribute("aria-sort", "none");
   });
 
-  test("typing a filter debounces into one request", async ({ page }) => {
+  test("typing a filter debounces into one request and sends matchPatterns", async ({
+    page,
+  }) => {
     const refreshUrls = trackRefreshUrls(page);
     await page
       .locator(`${tableRoot} input[name=name]`)
@@ -143,6 +145,8 @@ test.describe("DataTable @structural", () => {
 
     await expect.poll(() => refreshUrls.length).toBe(1);
     expect(refreshUrls[0]).toContain("name=alpha");
+    const refreshUrl = new URL(refreshUrls[0]);
+    expect(refreshUrl.searchParams.get("matchPatterns")).toBe("name:contains");
     const chip = page.locator(
       `${tableRoot} span:has(button[aria-label="Remove Name filter"])`,
     );
@@ -291,6 +295,7 @@ test.describe("DataTable @structural", () => {
     await expect.poll(() => refreshUrls.length).toBe(2);
     expect(refreshUrls[1]).not.toContain("status=");
     expect(refreshUrls[1]).not.toContain("name=");
+    expect(refreshUrls[1]).not.toContain("matchPatterns=");
     expect(refreshUrls[1]).toContain("page=0");
     await expect(rowNames(page).first()).toHaveText("alpha");
   });

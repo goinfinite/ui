@@ -150,6 +150,7 @@ The table needs a server that answers each request. The static demo serves fixed
 - `PageNumber` and `ItemsPerPage` also set the client state and the pagination readout. `ItemsPerPage` and the `ItemsPerPageSizeChoices` entries are `uiStructural.ItemsPerPage` values.
 - `PageNumber` starts at 0 for the first page. `ShouldUseOneBasedPageDisplay` changes only the labels.
 - `PaginationAriaLabel` names the pagination. Use a different name for each table on a page.
+- `IsLoadMoreMode` replaces page numbers and totals with a Load more button. The server sets `HasMore` and `NextCursor` on each render. The client appends the returned rows, updates the cursor, disables the button while loading, and hides it when `HasMore` is false. Add `DataTableUrlPlaceholderCursor` (`{cursor}`) to `QueryUrlTemplate`; filters, the search box, and sorting reset the cursor and fetch the first chunk. Leave `SortKey` empty when the cursor API cannot sort. A failed load more shows a local error with Retry and keeps the current rows.
 
 ### Row and header styling
 
@@ -168,6 +169,7 @@ The table needs a server that answers each request. The static demo serves fixed
 - Build `QueryUrlTemplate` from the `DataTableUrlPlaceholder*` constants and your own query keys.
 - `DataTableUrlPlaceholderPageNumber` sends the page index that starts at 0.
 - Filter values go into the URL as `key=value`. Ranges go in as `keyMin` and `keyMax`. Empty values do not go in. `QueryParamName` on a filter sets a different key.
+- `MatchPattern` on a filter takes `FilterMatchPatternEquals`, `FilterMatchPatternContains`, `FilterMatchPatternBeginsWith`, or `FilterMatchPatternEndsWith`. When at least one active filter sets one, the URL appends `matchPatterns=<field>:<pattern>;...`, where `<field>` is `QueryParamName` when set, else `Key`. Inactive filters and empty patterns are left out, and the parameter drops when none remain.
 - `FilterChipStyle` restyles the active-filter chip (see FilterBar).
 
 ### Refresh
@@ -202,6 +204,7 @@ A filter bar. It shows one editor for each filter and shows active filters as re
 ```
 
 - `Kind` takes `FilterKindTextContains`, `FilterKindEnumSelect`, `FilterKindMultiEnumSelect`, `FilterKindNumberRange`, or `FilterKindDateRange`.
+- `MatchPattern` takes `FilterMatchPatternEquals`, `FilterMatchPatternContains`, `FilterMatchPatternBeginsWith`, or `FilterMatchPatternEndsWith`. DataTable and Carousel use it to build the `matchPatterns` query parameter from active filters. Keep `Kind` as the input control; the match pattern describes the wire contract.
 - `ValuesTwoWayStatePath` names a top-level property of the Alpine scope, for example `filterValues`.
 - Enum filters read `Options`. A multi-enum filter writes an array of values. A range filter writes a `{min, max}` object.
 - A chip shows for each filter with a value. Its remove button clears that filter. The chip row shows only while a filter is active.

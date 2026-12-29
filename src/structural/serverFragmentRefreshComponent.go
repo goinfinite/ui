@@ -31,6 +31,19 @@ func filterQueryParamNamesResolver(
 	return queryParamNames
 }
 
+func filterMatchPatternsResolver(
+	filters []FilterSettings,
+) map[string]string {
+	matchPatterns := map[string]string{}
+	for _, filter := range filters {
+		if filter.MatchPattern == "" {
+			continue
+		}
+		matchPatterns[filter.Key] = filter.MatchPattern
+	}
+	return matchPatterns
+}
+
 func refreshDebounceResolver(refreshDebounceMs uint) uint {
 	if refreshDebounceMs == 0 {
 		return defaultRefreshDebounceMs

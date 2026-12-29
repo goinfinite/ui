@@ -197,3 +197,79 @@ test.describe("DataTable advanced examples @structural", () => {
     expect(staticGeometry.scrolls).toBe(true);
   });
 });
+
+test.describe("DataTable load more @structural", () => {
+  const loadMoreTable = "#data-table-demo-load-more";
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/index.html#data-table-demo");
+  });
+
+  test("@smoke load more appends rows and stops when hasMore is false", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(page, demoSection, "Load More");
+    const table = panel.locator(loadMoreTable);
+    const rowNames = table.locator("tbody tr td:nth-child(1)");
+    await expect(rowNames).toHaveCount(5);
+    await expect(rowNames.first()).toHaveText("alpha");
+    const loadMoreButton = table.getByRole("button", { name: "Load more" });
+    await expect(loadMoreButton).toBeVisible();
+
+    for (const expectedCount of [10, 15, 20, 25]) {
+      await loadMoreButton.click();
+      await expect(rowNames).toHaveCount(expectedCount);
+    }
+    await expect(rowNames.last()).toHaveText("yankee");
+    await expect(loadMoreButton).toBeHidden();
+    await expect(table.locator("p[role=status]")).toHaveText("All rows loaded");
+  });
+
+  test("@smoke a failed load more keeps rows and shows a local retry", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(page, demoSection, "Load More");
+    const table = panel.locator(loadMoreTable);
+    const rowNames = table.locator("tbody tr td:nth-child(1)");
+    let shouldFail = true;
+    await page.route(/^.*dataTableDemoLoadMoreFragments.*$/, (route) => {
+      if (shouldFail) {
+        shouldFail = false;
+        return route.fulfill({ status: 500, body: "server error" });
+      }
+      return route.continue();
+    });
+
+    await table.getByRole("button", { name: "Load more" }).click();
+    await expect(table.getByRole("alert")).toBeVisible();
+    await expect(table.getByText("Could not load more rows.")).toBeVisible();
+    await expect(rowNames).toHaveCount(5);
+
+    await table.getByRole("button", { name: "Retry" }).click();
+    await expect(table.getByRole("alert")).toBeHidden();
+    await expect(rowNames).toHaveCount(10);
+  });
+
+  test("@browser changing a filter resets rows and drops the cursor", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(page, demoSection, "Load More");
+    const table = panel.locator(loadMoreTable);
+    const rowNames = table.locator("tbody tr td:nth-child(1)");
+    const refreshUrls = [];
+    page.on("request", (request) => {
+      if (request.url().includes("dataTableDemoLoadMoreFragments")) {
+        refreshUrls.push(request.url());
+      }
+    });
+
+    await table.getByRole("button", { name: "Load more" }).click();
+    await expect(rowNames).toHaveCount(10);
+
+    await table.locator("input[name=name]").fill("alpha");
+    await expect.poll(() => refreshUrls.length).toBeGreaterThanOrEqual(2);
+    const lastRefreshUrl = new URL(refreshUrls[refreshUrls.length - 1]);
+    expect(lastRefreshUrl.searchParams.get("cursor")).toBeNull();
+    await expect(rowNames).toHaveCount(5);
+    await expect(rowNames.first()).toHaveText("alpha");
+  });
+});

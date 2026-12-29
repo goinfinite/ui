@@ -161,3 +161,35 @@ test.describe("FilterBar @structural", () => {
     );
   });
 });
+
+test.describe("FilterBar match patterns", () => {
+  test("@smoke active filters append matchPatterns and clear drops it", async ({
+    page,
+  }) => {
+    await page.goto("/index.html#filter-bar-demo");
+    await page.waitForFunction(() => window.Alpine !== undefined);
+    const panel = await openExamplePanel(
+      page,
+      "#filter-bar-demo",
+      "Match Patterns",
+    );
+    const preview = panel.locator("#filter-bar-demo-match-pattern-url");
+    await expect(preview).toHaveText("/accounts?limit=20");
+
+    await panel.locator('input[name="name"]').fill("dev");
+    await expect(preview).toContainText("name=dev");
+    await expect(preview).toContainText("matchPatterns=name%3Acontains");
+
+    await panel.locator('[role="button"]').first().click();
+    await panel.locator("ul li label").filter({ hasText: "running" }).click();
+    await expect(preview).toContainText("accountStatus=running");
+    await expect(preview).toContainText(
+      "matchPatterns=name%3Acontains%3BaccountStatus%3Aequals",
+    );
+
+    await panel.locator('input[name="name"]').fill("");
+    await expect(preview).toContainText("matchPatterns=accountStatus%3Aequals");
+    await panel.getByRole("button", { name: "Clear filters" }).click();
+    await expect(preview).toHaveText("/accounts?limit=20");
+  });
+});

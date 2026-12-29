@@ -1,6 +1,11 @@
 UiToolset.RegisterAlpineState(() => {
   const refreshAssets = [
     { assetFile: "dataTableDemoRefreshFragments.json", defaultItemsPerPage: 5 },
+    {
+      assetFile: "dataTableDemoLoadMoreFragments.json",
+      fragmentKeyResolver: (request) =>
+        request.searchParams.get("cursor") ?? "0",
+    },
     { assetFile: "carouselDemoRefreshFragments.json", defaultItemsPerPage: 6 },
     {
       assetFile: "carouselTooltipDemoRefreshFragments.json",
@@ -19,6 +24,9 @@ UiToolset.RegisterAlpineState(() => {
   }
 
   function resolveFragmentKey(refreshAsset, request) {
+    if (refreshAsset.fragmentKeyResolver) {
+      return refreshAsset.fragmentKeyResolver(request);
+    }
     const itemsPerPage = Number(
       request.searchParams.get("itemsPerPage") ??
         refreshAsset.defaultItemsPerPage,

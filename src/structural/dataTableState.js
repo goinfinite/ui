@@ -7,6 +7,7 @@ UiToolset.RegisterAlpineState(() => {
     refreshDebounceMs: 300,
     refreshOnEvents: [],
     filterQueryParamNames: {},
+    filterMatchPatterns: {},
     pageNumber: 0,
     itemsPerPage: 5,
     sortKey: "",
@@ -19,6 +20,10 @@ UiToolset.RegisterAlpineState(() => {
     selectedRowIds: [],
     isLoading: false,
     hasRefreshError: false,
+    hasLoadMoreError: false,
+    isLoadMoreMode: false,
+    hasMore: false,
+    nextCursor: "",
     liveMessage: "",
     refreshTimeoutId: null,
     refreshEventHandlers: [],
@@ -147,6 +152,56 @@ UiToolset.RegisterAlpineState(() => {
       return unsortedSortIconClass;
     },
 
+    syncLoadMoreStateFromRegion(tableRegion) {
+      if (!tableRegion) {
+        this.hasMore = false;
+        this.nextCursor = "";
+        return;
+      }
+      const hasMoreAttribute = tableRegion.getAttribute(
+        "data-ui-data-table-has-more",
+      );
+      if (hasMoreAttribute === null) {
+        this.hasMore = false;
+        this.nextCursor = "";
+        return;
+      }
+      this.hasMore = hasMoreAttribute === "true";
+      this.nextCursor =
+        tableRegion.getAttribute("data-ui-data-table-next-cursor") ?? "";
+    },
+
+    appendTableRows(freshTableRegion) {
+      const currentTableBody = this.tableBody();
+      const freshTableBody = freshTableRegion.querySelector("tbody");
+      if (!currentTableBody || !freshTableBody) {
+        return 0;
+      }
+      const freshRows = Array.from(
+        freshTableBody.querySelectorAll(":scope > tr"),
+      );
+      const freshDataRows = freshRows.filter(
+        (row) => row.querySelector(":scope > td[colspan]") === null,
+      );
+      if (freshDataRows.length === 0) {
+        return 0;
+      }
+      const currentRows = Array.from(
+        currentTableBody.querySelectorAll(":scope > tr"),
+      );
+      const currentEmptyStateRow = currentRows.find(
+        (row) => row.querySelector(":scope > td[colspan]") !== null,
+      );
+      currentEmptyStateRow?.remove();
+      currentTableBody.append(...freshDataRows);
+      if (window.htmx?.process) {
+        for (const freshDataRow of freshDataRows) {
+          window.htmx.process(freshDataRow);
+        }
+      }
+      return freshDataRows.length;
+    },
+
     async fetchTableRegion(refreshUrl, abortSignal) {
       const responseDocument =
         await UiToolset.ServerFragmentRefreshComponent.fragmentFetcher(
@@ -162,16 +217,78 @@ UiToolset.RegisterAlpineState(() => {
       return freshTableRegion;
     },
 
+    async loadMore() {
+      if (
+        !this.isLoadMoreMode ||
+        !this.queryUrlTemplate ||
+        this.isLoading ||
+        this.hasMore === false ||
+        this.hasRefreshError
+      ) {
+        return;
+      }
+      if (this.refreshTimeoutId !== null) {
+        return;
+      }
+      this.refreshAbortController?.abort();
+      const abortController = new AbortController();
+      this.refreshAbortController = abortController;
+      this.isLoading = true;
+      this.hasLoadMoreError = false;
+      this.liveMessage = "Loading more rows";
+      const refreshUrl =
+        UiToolset.ServerFragmentRefreshComponent.refreshUrlBuilder(this);
+      try {
+        const freshTableRegion = await this.fetchTableRegion(
+          refreshUrl,
+          abortController.signal,
+        );
+        if (abortController.signal.aborted) {
+          return;
+        }
+        this.syncLoadMoreStateFromRegion(freshTableRegion);
+        const appendedRowCount = this.appendTableRows(freshTableRegion);
+        this.liveMessage = this.hasMore
+          ? `Loaded ${appendedRowCount} more rows`
+          : "All rows loaded";
+        this.refreshScrollViewportLayout();
+      } catch (loadError) {
+        if (abortController.signal.aborted) {
+          return;
+        }
+        this.hasLoadMoreError = true;
+        this.liveMessage = "Could not load more rows";
+        console.error(
+          `DataTableLoadMoreFailed: ${loadError?.message ?? loadError}`,
+        );
+      } finally {
+        if (!abortController.signal.aborted) {
+          this.isLoading = false;
+        }
+      }
+    },
+
+    selectedRowsStatusTextResolver() {
+      return this.selectedRowIds.length === 1
+        ? "1 row selected"
+        : `${this.selectedRowIds.length} rows selected`;
+    },
+
     async refresh() {
       if (!this.queryUrlTemplate) {
         return;
       }
       clearTimeout(this.refreshTimeoutId);
+      this.refreshTimeoutId = null;
       this.refreshAbortController?.abort();
       const abortController = new AbortController();
       this.refreshAbortController = abortController;
       this.isLoading = true;
       this.hasRefreshError = false;
+      if (this.isLoadMoreMode) {
+        this.nextCursor = "";
+        this.hasLoadMoreError = false;
+      }
       const refreshUrl =
         UiToolset.ServerFragmentRefreshComponent.refreshUrlBuilder(this);
 
@@ -187,7 +304,11 @@ UiToolset.RegisterAlpineState(() => {
             return;
           }
           if (!this.hasRefreshError) {
-            this.liveMessage = "Table refreshed";
+            this.syncLoadMoreStateFromRegion(this.tableRegion());
+            this.liveMessage =
+              this.selectedRowIds.length > 0
+                ? this.selectedRowsStatusTextResolver()
+                : "Table refreshed";
           }
           this.refreshScrollViewportLayout();
           return;
@@ -199,8 +320,12 @@ UiToolset.RegisterAlpineState(() => {
         if (abortController.signal.aborted) {
           return;
         }
+        this.syncLoadMoreStateFromRegion(freshTableRegion);
         this.tableRegion().replaceWith(freshTableRegion);
-        this.liveMessage = "Table refreshed";
+        this.liveMessage =
+          this.selectedRowIds.length > 0
+            ? this.selectedRowsStatusTextResolver()
+            : "Table refreshed";
         this.refreshScrollViewportLayout();
       } catch (refreshError) {
         UiToolset.ServerFragmentRefreshComponent.failureHandler(
@@ -223,11 +348,18 @@ UiToolset.RegisterAlpineState(() => {
 
     refreshFromFirstPage() {
       this.pageNumber = 0;
+      if (this.isLoadMoreMode) {
+        this.nextCursor = "";
+        this.hasLoadMoreError = false;
+      }
       UiToolset.ServerFragmentRefreshComponent.requestDebouncer(this);
     },
 
     toggleSort(columnSortKey) {
       this.pageNumber = 0;
+      if (this.isLoadMoreMode) {
+        this.nextCursor = "";
+      }
       if (this.sortKey !== columnSortKey) {
         this.sortKey = columnSortKey;
         this.sortDirection = "asc";
@@ -269,14 +401,13 @@ UiToolset.RegisterAlpineState(() => {
       this.searchQuery = initialState.searchQuery ?? "";
       this.filterValues = initialState.filterValues ?? {};
       this.maxVisibleRows = clientSettings.maxVisibleRows ?? 0;
+      this.isLoadMoreMode = clientSettings.isLoadMoreMode ?? false;
+      this.syncLoadMoreStateFromRegion(this.tableRegion());
 
       UiToolset.ServerFragmentRefreshComponent.eventsWatcher(this);
 
       this.$watch("selectedRowIds", () => {
-        this.liveMessage =
-          this.selectedRowIds.length === 1
-            ? "1 row selected"
-            : `${this.selectedRowIds.length} rows selected`;
+        this.liveMessage = this.selectedRowsStatusTextResolver();
       });
 
       UiToolset.ServerFragmentRefreshComponent.errorHandlersAttacher(this);

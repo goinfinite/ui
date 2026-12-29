@@ -570,6 +570,27 @@ templ DataTableEmptyStateExample() {
 	</div>
 }
 
+templ DataTableLoadMoreExample() {
+	{{ loadMoreSettings := buildDemoLoadMoreTableSettings(0) }}
+	{{
+		loadMoreUsage := `@uiStructural.DataTable(uiStructural.DataTableSettings[Record]{
+	Columns:          columns,
+	Rows:             records,
+	QueryUrlTemplate: "/records?cursor=" + uiStructural.DataTableUrlPlaceholderCursor,
+	IsLoadMoreMode:   true,
+	HasMore:          true,
+	NextCursor:       "cursor-2",
+})`
+	}}
+	@DemoExampleCardStacked(
+		"Load More",
+		"IsLoadMoreMode replaces page numbers and totals with a Load more button. The server returns the next chunk with its HasMore and NextCursor settings, and the button appends rows while keeping those already shown. The {cursor} placeholder sends the next cursor. Changing a filter or the search resets the rows and cursor. Leave SortKey empty when the cursor API cannot sort.",
+		"/structural/dataTable.templ", loadMoreUsage,
+	) {
+		@uiStructural.DataTable(loadMoreSettings)
+	}
+}
+
 templ DataTableDemo() {
 	{{ demoTableSettings := buildDemoDataTableSettings(dataTableDemoRecords, 0, dataTableDemoItemsPerPage) }}
 	{{
@@ -658,6 +679,7 @@ templ DataTableDemo() {
 					{Title: "Density and Header Text Case", Icon: "ph-text-aa", Content: DataTableAppearanceExample()},
 					{Title: "Static Header", Icon: "ph-arrow-line-down", Content: DataTableStaticHeaderExample()},
 					{Title: "Pagination Display", Icon: "ph-number-circle-one", Content: DataTablePaginationDisplayExample()},
+					{Title: "Load More", Icon: "ph-plus-circle", Content: DataTableLoadMoreExample()},
 					{Title: "Empty States", Icon: "ph-tray", Content: DataTableEmptyStateExample()},
 				},
 			})
@@ -667,4 +689,9 @@ templ DataTableDemo() {
 
 templ DataTableRefreshFragment(pageNumber uint, itemsPerPage uiStructural.ItemsPerPage) {
 	@uiStructural.DataTableRefreshRegion(buildDemoDataTableSettings(dataTableDemoRecords, pageNumber, itemsPerPage))
+}
+
+
+templ DataTableLoadMoreRefreshFragment(cursor uint) {
+	@uiStructural.DataTableRefreshRegion(buildDemoLoadMoreTableSettings(cursor))
 }

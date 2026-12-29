@@ -183,6 +183,74 @@ templ FilterBarDateRangeExample() {
 	}
 }
 
+
+templ FilterBarMatchPatternExample() {
+	{{
+		matchPatternUsage := `@uiStructural.FilterBar(uiStructural.FilterBarSettings{
+	Filters: []uiStructural.FilterSettings{
+		{
+			Key:          "name",
+			Label:        "Name",
+			Kind:         uiStructural.FilterKindTextContains,
+			MatchPattern: uiStructural.FilterMatchPatternContains,
+		},
+		{
+			Key:            "status",
+			Label:          "Status",
+			Kind:           uiStructural.FilterKindEnumSelect,
+			Options:        statusOptions,
+			QueryParamName: "accountStatus",
+			MatchPattern:   uiStructural.FilterMatchPatternEquals,
+		},
+	},
+	ValuesTwoWayStatePath: "filterValues",
+})`
+	}}
+	@DemoExampleCardStacked(
+		"Match Patterns",
+		"MatchPattern attaches a wire operator to an active filter. DataTable and Carousel append matchPatterns=<field>:<pattern>;... to the refresh URL, where the field is QueryParamName when set, otherwise Key. The preview below uses the shared refresh URL builder.",
+		"/structural/filterBar.templ", matchPatternUsage,
+	) {
+		<div
+			class="flex flex-col gap-3"
+			x-data="{
+				queryUrlTemplate: '/accounts?limit=20',
+				filterQueryParamNames: {name: 'name', status: 'accountStatus'},
+				filterMatchPatterns: {name: 'contains', status: 'equals'},
+				filterValues: {name: '', status: ''},
+				refreshUrl() {
+					return window.UiToolset.ServerFragmentRefreshComponent.refreshUrlBuilder(this);
+				},
+			}"
+		>
+			<div class="rounded-md border border-neutral-800 p-4">
+				@uiStructural.FilterBar(uiStructural.FilterBarSettings{
+					Filters: []uiStructural.FilterSettings{
+						{
+							Key:          "name",
+							Label:        "Name",
+							Kind:         uiStructural.FilterKindTextContains,
+							MatchPattern: uiStructural.FilterMatchPatternContains,
+						},
+						{
+							Key:            "status",
+							Label:          "Status",
+							Kind:           uiStructural.FilterKindEnumSelect,
+							Options:        buildDemoRecordStatusOptions(),
+							QueryParamName: "accountStatus",
+							MatchPattern:   uiStructural.FilterMatchPatternEquals,
+						},
+					},
+					ValuesTwoWayStatePath: "filterValues",
+				})
+			</div>
+			<p class={ DemoLiveStateClasses }>
+				Refresh URL: <span id="filter-bar-demo-match-pattern-url" x-text="refreshUrl()"></span>
+			</p>
+		</div>
+	}
+}
+
 templ FilterBarChipStylingExample() {
 	{{
 		chipStylingUsage := `@uiStructural.FilterBar(uiStructural.FilterBarSettings{
@@ -307,6 +375,7 @@ templ FilterBarDemo() {
 		}
 		@DemoAdvancedExamples("filter-bar-demo", []uiDisplay.AccordionItemSettings{
 			{Title: "Query Param Names", Icon: "ph-link", Content: FilterBarQueryParamExample()},
+			{Title: "Match Patterns", Icon: "ph-funnel", Content: FilterBarMatchPatternExample()},
 			{Title: "Enum Radio Group Prefix", Icon: "ph-tag", Content: FilterBarEnumPrefixExample()},
 			{Title: "Dropdown Background", Icon: "ph-palette", Content: FilterBarDropdownBackgroundExample()},
 			{Title: "Multi-Value Filter", Icon: "ph-list-checks", Content: FilterBarMultiValueExample()},

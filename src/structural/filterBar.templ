@@ -23,6 +23,11 @@ const (
 	FilterKindMultiEnumSelect string = "multiEnumSelect"
 	FilterKindNumberRange     string = "numberRange"
 	FilterKindDateRange       string = "dateRange"
+
+	FilterMatchPatternEquals     string = "equals"
+	FilterMatchPatternContains   string = "contains"
+	FilterMatchPatternBeginsWith string = "begins-with"
+	FilterMatchPatternEndsWith   string = "ends-with"
 )
 
 type FilterSettings struct {
@@ -31,6 +36,7 @@ type FilterSettings struct {
 	Kind  string
 
 	// OptionalFields
+	MatchPattern   string
 	Options        []uiForm.SelectLabelValueOption
 	QueryParamName string
 }

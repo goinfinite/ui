@@ -36,6 +36,8 @@ function settingsResolver(alpineComponent, settingsScriptId, componentLabel) {
   alpineComponent.refreshOnEvents = clientSettings.refreshOnEvents || [];
   alpineComponent.filterQueryParamNames =
     clientSettings.filterQueryParamNames || {};
+  alpineComponent.filterMatchPatterns =
+    clientSettings.filterMatchPatterns || {};
   return clientSettings;
 }
 
@@ -125,6 +127,8 @@ function resolvePlaceholderValue(alpineComponent, placeholderName) {
       return alpineComponent.sortDirection ?? "";
     case "search":
       return alpineComponent.searchQuery ?? "";
+    case "cursor":
+      return alpineComponent.nextCursor ?? "";
     default:
       return "";
   }
@@ -137,7 +141,7 @@ function resolveTemplatePair(alpineComponent, queryPair) {
   }
   const pairValue = queryPair.slice(separatorIndex + 1);
   const placeholderPattern =
-    /^\{(pageNumber|itemsPerPage|sortKey|sortDirection|search)\}$/;
+    /^\{(pageNumber|itemsPerPage|sortKey|sortDirection|search|cursor)\}$/;
   const placeholderMatch = pairValue.match(placeholderPattern);
   if (!placeholderMatch) {
     return queryPair;
@@ -157,6 +161,19 @@ function isBlankFilterValue(filterValue) {
   return (
     filterValue === null || filterValue === undefined || filterValue === ""
   );
+}
+
+function isFilterValueActive(filterValue) {
+  if (Array.isArray(filterValue)) {
+    return filterValue.some((singleValue) => !isBlankFilterValue(singleValue));
+  }
+  if (filterValue && typeof filterValue === "object") {
+    return (
+      !isBlankFilterValue(filterValue.min) ||
+      !isBlankFilterValue(filterValue.max)
+    );
+  }
+  return !isBlankFilterValue(filterValue);
 }
 
 function buildFilterPairs(alpineComponent) {
@@ -197,6 +214,27 @@ function buildFilterPairs(alpineComponent) {
   return filterPairs;
 }
 
+function buildMatchPatternsPair(alpineComponent) {
+  const filterMatchPatterns = alpineComponent.filterMatchPatterns ?? {};
+  const filterValues = alpineComponent.filterValues ?? {};
+  const filterQueryParamNames = alpineComponent.filterQueryParamNames ?? {};
+  const matchPatternEntries = [];
+  for (const [filterKey, matchPattern] of Object.entries(filterMatchPatterns)) {
+    if (typeof matchPattern !== "string" || matchPattern === "") {
+      continue;
+    }
+    if (!isFilterValueActive(filterValues[filterKey])) {
+      continue;
+    }
+    const queryParamName = filterQueryParamNames[filterKey] ?? filterKey;
+    matchPatternEntries.push(`${queryParamName}:${matchPattern}`);
+  }
+  if (matchPatternEntries.length === 0) {
+    return null;
+  }
+  return `matchPatterns=${encodeURIComponent(matchPatternEntries.join(";"))}`;
+}
+
 function refreshUrlBuilder(alpineComponent) {
   const [baseUrl, queryString = ""] =
     alpineComponent.queryUrlTemplate.split("?");
@@ -205,6 +243,10 @@ function refreshUrlBuilder(alpineComponent) {
     .map((queryPair) => resolveTemplatePair(alpineComponent, queryPair))
     .filter((queryPair) => queryPair !== null);
   const allPairs = [...resolvedPairs, ...buildFilterPairs(alpineComponent)];
+  const matchPatternsPair = buildMatchPatternsPair(alpineComponent);
+  if (matchPatternsPair !== null) {
+    allPairs.push(matchPatternsPair);
+  }
   if (allPairs.length === 0) {
     return baseUrl;
   }

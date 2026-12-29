@@ -50,7 +50,13 @@ templ DataTableRefreshRegion[Row any](componentSettings DataTableSettings[Row]) 
 	}
 	{{ itemsPerPageSizeChoices := itemsPerPageSizeChoicesResolver(componentSettings.ItemsPerPageSizeChoices) }}
 	{{ paginationAriaLabel := componentSettings.paginationAriaLabelResolver() }}
-	<div data-ui-data-table>
+	<div
+		data-ui-data-table
+		if componentSettings.IsLoadMoreMode {
+			data-ui-data-table-has-more={ strconv.FormatBool(componentSettings.HasMore) }
+			data-ui-data-table-next-cursor={ componentSettings.NextCursor }
+		}
+	>
 		<div x-show="!hasRefreshError">
 			<div
 				data-ui-data-table-scroll
@@ -174,22 +180,52 @@ templ DataTableRefreshRegion[Row any](componentSettings DataTableSettings[Row]) 
 				Size:        uiControl.ButtonSizeSm,
 			})
 		</div>
-		<div class="border-t border-neutral-50/10">
-			@Pagination(PaginationSettings{
-				PageNumberTwoWayStatePath:    "pageNumber",
-				ItemsPerPageTwoWayStatePath:  "itemsPerPage",
-				ItemsTotal:                   componentSettings.ItemsTotal,
-				PagesTotal:                   componentSettings.PagesTotal,
-				AriaLabel:                    paginationAriaLabel,
-				DropdownBackgroundColor:      componentSettings.ItemsPerPageDropdownBackgroundColor,
-				IsDisabledOneWayStatePath:    "isLoading",
-				IsHiddenWhenSinglePage:       componentSettings.IsPaginationHiddenWhenSinglePage,
-				ItemsPerPageInputName:        tableId + "-itemsPerPage",
-				ItemsPerPageSizeChoices:      itemsPerPageSizeChoices,
-				OnChangeFunc:                 "requestRefresh()",
-				ShouldUseOneBasedPageDisplay: componentSettings.ShouldUseOneBasedPageDisplay,
-			})
-		</div>
+		if componentSettings.IsLoadMoreMode {
+			<div
+				x-show="!hasRefreshError"
+				class="flex flex-col items-center gap-2 border-t border-neutral-50/10 p-2"
+			>
+				<div
+					x-show="hasLoadMoreError"
+					role="alert"
+					class="flex flex-col items-center gap-2 text-center"
+				>
+					<p class="text-sm text-neutral-400">Could not load more rows.</p>
+					@uiControl.Button(uiControl.ButtonSettings{
+						Label:       "Retry",
+						IconLeft:    "ph-arrow-clockwise",
+						OnClickFunc: "loadMore()",
+						Size:        uiControl.ButtonSizeSm,
+					})
+				</div>
+				@uiControl.Button(uiControl.ButtonSettings{
+					Label:                     "Load more",
+					IconLeft:                  "ph-plus",
+					OnClickFunc:               "loadMore()",
+					Size:                      uiControl.ButtonSizeSm,
+					IsDisabledOneWayStatePath: "isLoading",
+					IsVisibleOneWayStatePath:  "hasMore && !hasLoadMoreError",
+				})
+			</div>
+		}
+		if !componentSettings.IsLoadMoreMode {
+			<div class="border-t border-neutral-50/10">
+				@Pagination(PaginationSettings{
+					PageNumberTwoWayStatePath:    "pageNumber",
+					ItemsPerPageTwoWayStatePath:  "itemsPerPage",
+					ItemsTotal:                   componentSettings.ItemsTotal,
+					PagesTotal:                   componentSettings.PagesTotal,
+					AriaLabel:                    paginationAriaLabel,
+					DropdownBackgroundColor:      componentSettings.ItemsPerPageDropdownBackgroundColor,
+					IsDisabledOneWayStatePath:    "isLoading",
+					IsHiddenWhenSinglePage:       componentSettings.IsPaginationHiddenWhenSinglePage,
+					ItemsPerPageInputName:        tableId + "-itemsPerPage",
+					ItemsPerPageSizeChoices:      itemsPerPageSizeChoices,
+					OnChangeFunc:                 "requestRefresh()",
+					ShouldUseOneBasedPageDisplay: componentSettings.ShouldUseOneBasedPageDisplay,
+				})
+			</div>
+		}
 	</div>
 }
 
@@ -254,7 +290,7 @@ templ DataTable[Row any](componentSettings DataTableSettings[Row]) {
 				</div>
 			</div>
 		}
-		<p class="sr-only" aria-live="polite" x-text="liveMessage"></p>
+		<p class="sr-only" role="status" aria-live="polite" x-text="liveMessage"></p>
 		@DataTableRefreshRegion(componentSettings)
 	</div>
 }

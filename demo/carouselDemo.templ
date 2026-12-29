@@ -223,7 +223,13 @@ templ CarouselDemoChipStylingExample() {
 	) {
 		<div id="carousel-demo-chip-styling" x-data>
 			{{
-				chipStylingSettings := buildDemoCarouselSettings("carousel-demo-chip-styling-carousel", dataTableDemoRecords[:6], 0, 6)
+				runningRecords := make([]DemoServerRecord, 0, len(dataTableDemoRecords))
+				for _, record := range dataTableDemoRecords {
+					if record.Status == "running" {
+						runningRecords = append(runningRecords, record)
+					}
+				}
+				chipStylingSettings := buildDemoCarouselSettings("carousel-demo-chip-styling-carousel", runningRecords[:6], 0, 6)
 				chipStylingSettings.InitialFilterValues = map[string]any{"status": "running"}
 				chipStylingSettings.FilterChipStyle = uiStructural.FilterChipStyle{
 					TextCase:             uiToolset.TextCaseUpper,

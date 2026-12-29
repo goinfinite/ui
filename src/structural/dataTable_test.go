@@ -519,3 +519,54 @@ func TestDataTableRefreshRegionRendersOnlyTheSwappedRegion(t *testing.T) {
 		}
 	}
 }
+
+func TestDataTableRendersLoadMoreMode(testingHandle *testing.T) {
+	settings := DataTableSettings[dataTableTestRecord]{
+		Id: "load-more-table",
+		Columns: []DataTableColumnSettings[dataTableTestRecord]{{
+			Label: "Name",
+			CellRenderer: func(record dataTableTestRecord) templ.Component {
+				return templ.Raw(record.Name)
+			},
+		}},
+		Rows:           []dataTableTestRecord{{Id: "one", Name: "alpha"}},
+		IsLoadMoreMode: true,
+		HasMore:        true,
+		NextCursor:     "cursor-2",
+	}
+	var buffer bytes.Buffer
+	renderErr := DataTableRefreshRegion(settings).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("DataTableRefreshRegionRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	for _, expectedFragment := range []string{
+		`data-ui-data-table-has-more="true"`,
+		`data-ui-data-table-next-cursor="cursor-2"`,
+		`Load more`,
+		`loadMore()`,
+		`Could not load more rows.`,
+	} {
+		if !strings.Contains(renderedHtml, expectedFragment) {
+			testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedFragment)
+		}
+	}
+	if strings.Contains(renderedHtml, "<nav") {
+		testingHandle.Error("LoadMoreModeMustNotRenderPagination")
+	}
+
+	settings.HasMore = false
+	lastPageBuffer := bytes.Buffer{}
+	renderErr = DataTableRefreshRegion(settings).Render(context.Background(), &lastPageBuffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("DataTableRefreshRegionRenderFailed: %v", renderErr)
+	}
+	if !strings.Contains(lastPageBuffer.String(), `data-ui-data-table-has-more="false"`) {
+		testingHandle.Error("LoadMoreModeMustRenderHasMoreFalse")
+	}
+
+	clientSettings := settings.clientSettingsResolver(5, 0)
+	if !clientSettings.IsLoadMoreMode {
+		testingHandle.Error("ClientSettingsMustCarryLoadMoreMode")
+	}
+}

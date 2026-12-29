@@ -29,6 +29,7 @@ const (
 	DataTableUrlPlaceholderSortKey       string = "{sortKey}"
 	DataTableUrlPlaceholderSortDirection string = "{sortDirection}"
 	DataTableUrlPlaceholderSearch        string = "{search}"
+	DataTableUrlPlaceholderCursor        string = "{cursor}"
 
 	dataTableDefaultPaginationAriaLabel string = "Table pagination"
 )
@@ -61,6 +62,7 @@ type DataTableSettings[Row any] struct {
 	FilterChipStyle                     FilterChipStyle
 	FilterDropdownBackgroundColor       string
 	Filters                             []FilterSettings
+	HasMore                             bool
 	HeaderActions                       templ.Component
 	HeaderClass                         string
 	Id                                  string
@@ -69,6 +71,7 @@ type DataTableSettings[Row any] struct {
 	InitialSortDirection                DataTableSortDirection
 	InitialSortKey                      string
 	IsHeaderStatic                      bool
+	IsLoadMoreMode                      bool
 	IsPaginationHiddenWhenSinglePage    bool
 	IsSearchBoxCompact                  bool
 	IsStriped                           bool
@@ -81,6 +84,7 @@ type DataTableSettings[Row any] struct {
 	MaxWidthClass                       string
 	MinHeightClass                      string
 	MinWidthClass                       string
+	NextCursor                          string
 	PageNumber                          uint
 	PaginationAriaLabel                 string
 	PagesTotal                          uint
@@ -107,8 +111,10 @@ type dataTableInitialState struct {
 }
 
 type dataTableClientSettings struct {
+	FilterMatchPatterns   map[string]string     `json:"filterMatchPatterns"`
 	FilterQueryParamNames map[string]string     `json:"filterQueryParamNames"`
 	InitialState          dataTableInitialState `json:"initialState"`
+	IsLoadMoreMode        bool                  `json:"isLoadMoreMode"`
 	MaxVisibleRows        uint                  `json:"maxVisibleRows"`
 	RefreshDebounceMs     uint                  `json:"refreshDebounceMs"`
 	RefreshOnEvents       []string              `json:"refreshOnEvents"`
@@ -120,6 +126,8 @@ func (settings DataTableSettings[Row]) clientSettingsResolver(
 ) dataTableClientSettings {
 	return dataTableClientSettings{
 		FilterQueryParamNames: filterQueryParamNamesResolver(settings.Filters),
+		FilterMatchPatterns:   filterMatchPatternsResolver(settings.Filters),
+		IsLoadMoreMode:        settings.IsLoadMoreMode,
 		InitialState: dataTableInitialState{
 			FilterValues: initialFilterValuesResolver(
 				settings.Filters, settings.InitialFilterValues,

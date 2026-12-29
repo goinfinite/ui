@@ -118,6 +118,65 @@ func TestFilterQueryParamNamesResolver(t *testing.T) {
 	}
 }
 
+func TestFilterMatchPatternsResolver(testingHandle *testing.T) {
+	testCases := []struct {
+		name           string
+		filters        []FilterSettings
+		expectedResult map[string]string
+	}{
+		{
+			name: "filters with a match pattern are kept",
+			filters: []FilterSettings{
+				{
+					Key:          "name",
+					Kind:         FilterKindTextContains,
+					MatchPattern: FilterMatchPatternContains,
+				},
+				{
+					Key:          "status",
+					Kind:         FilterKindEnumSelect,
+					MatchPattern: FilterMatchPatternEquals,
+				},
+			},
+			expectedResult: map[string]string{
+				"name":   FilterMatchPatternContains,
+				"status": FilterMatchPatternEquals,
+			},
+		},
+		{
+			name: "filters without a match pattern are dropped",
+			filters: []FilterSettings{
+				{Key: "name", Kind: FilterKindTextContains},
+				{
+					Key:          "status",
+					Kind:         FilterKindEnumSelect,
+					MatchPattern: FilterMatchPatternBeginsWith,
+				},
+			},
+			expectedResult: map[string]string{
+				"status": FilterMatchPatternBeginsWith,
+			},
+		},
+		{
+			name:           "no filters",
+			filters:        []FilterSettings{},
+			expectedResult: map[string]string{},
+		},
+	}
+
+	for _, testCase := range testCases {
+		testingHandle.Run(testCase.name, func(testingHandle *testing.T) {
+			actualResult := filterMatchPatternsResolver(testCase.filters)
+			if !reflect.DeepEqual(actualResult, testCase.expectedResult) {
+				testingHandle.Errorf(
+					"MatchPatternsMismatch: got %v, want %v",
+					actualResult, testCase.expectedResult,
+				)
+			}
+		})
+	}
+}
+
 func TestRefreshDebounceResolver(t *testing.T) {
 	if actual := refreshDebounceResolver(0); actual != defaultRefreshDebounceMs {
 		t.Errorf(

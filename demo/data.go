@@ -88,7 +88,12 @@ func buildDemoRecordStatusOptions() []uiForm.SelectLabelValueOption {
 
 func buildDemoRecordFilters() []uiStructural.FilterSettings {
 	return []uiStructural.FilterSettings{
-		{Key: "name", Label: "Name", Kind: uiStructural.FilterKindTextContains},
+		{
+			Key:          "name",
+			Label:        "Name",
+			Kind:         uiStructural.FilterKindTextContains,
+			MatchPattern: uiStructural.FilterMatchPatternContains,
+		},
 		{
 			Key:     "status",
 			Label:   "Status",
@@ -299,5 +304,28 @@ func buildDemoStaticTableSettings(
 		PageNumber:              0,
 		PaginationAriaLabel:     paginationAriaLabel,
 		PagesTotal:              pagesTotal,
+	}
+}
+
+func buildDemoLoadMoreTableSettings(cursor uint) uiStructural.DataTableSettings[DemoServerRecord] {
+	itemsPerPageCount := uint(dataTableDemoItemsPerPage)
+	firstIndex := cursor * itemsPerPageCount
+	lastIndex := min(firstIndex+itemsPerPageCount, uint(len(dataTableDemoRecords)))
+	hasMore := lastIndex < uint(len(dataTableDemoRecords))
+	nextCursor := ""
+	if hasMore {
+		nextCursor = fmt.Sprintf("%d", cursor+1)
+	}
+	return uiStructural.DataTableSettings[DemoServerRecord]{
+		Columns: buildDemoPlainTableColumns(),
+		Rows:    dataTableDemoRecords[firstIndex:lastIndex],
+		QueryUrlTemplate: "assets/dataTableDemoLoadMoreFragments.json" +
+			"?cursor=" + uiStructural.DataTableUrlPlaceholderCursor +
+			"&search=" + uiStructural.DataTableUrlPlaceholderSearch,
+		Filters:        buildDemoRecordFilters(),
+		Id:             "data-table-demo-load-more",
+		IsLoadMoreMode: true,
+		HasMore:        hasMore,
+		NextCursor:     nextCursor,
 	}
 }

@@ -111,6 +111,7 @@ type carouselInitialState struct {
 
 type carouselClientSettings struct {
 	AutoplayIntervalMs      uint                         `json:"autoplayIntervalMs"`
+	FilterMatchPatterns     map[string]string            `json:"filterMatchPatterns"`
 	FilterQueryParamNames   map[string]string            `json:"filterQueryParamNames"`
 	InitialState            carouselInitialState         `json:"initialState"`
 	IsAutoplay              bool                         `json:"isAutoplay"`
@@ -143,6 +144,7 @@ func (settings CarouselSettings[Item]) clientSettingsResolver(
 	return carouselClientSettings{
 		AutoplayIntervalMs:    settings.autoplayIntervalMsResolver(),
 		FilterQueryParamNames: filterQueryParamNamesResolver(settings.Filters),
+		FilterMatchPatterns:   filterMatchPatternsResolver(settings.Filters),
 		InitialState: carouselInitialState{
 			FilterValues: initialFilterValuesResolver(
 				settings.Filters, settings.InitialFilterValues,

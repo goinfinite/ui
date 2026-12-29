@@ -35,10 +35,11 @@ var fileUploadDemoRoutingScript string
 var advancedExampleLoaderScript string
 
 const (
-	dataTableDemoFragmentsAssetPath       = "docs/assets/dataTableDemoRefreshFragments.json"
-	carouselDemoFragmentsAssetPath        = "docs/assets/carouselDemoRefreshFragments.json"
-	carouselTooltipDemoFragmentsAssetPath = "docs/assets/carouselTooltipDemoRefreshFragments.json"
-	carouselDemoItemsPerPage              = 6
+	dataTableDemoFragmentsAssetPath         = "docs/assets/dataTableDemoRefreshFragments.json"
+	dataTableDemoLoadMoreFragmentsAssetPath = "docs/assets/dataTableDemoLoadMoreFragments.json"
+	carouselDemoFragmentsAssetPath          = "docs/assets/carouselDemoRefreshFragments.json"
+	carouselTooltipDemoFragmentsAssetPath   = "docs/assets/carouselTooltipDemoRefreshFragments.json"
+	carouselDemoItemsPerPage                = 6
 )
 
 type demoGenerator struct{}
@@ -112,19 +113,39 @@ func (generator demoGenerator) renderCarouselFragment(
 	return fragmentBody.String(), nil
 }
 
+func (generator demoGenerator) buildFragmentMap(
+	fragmentCount uint,
+	fragmentKeyFormatter func(uint) string,
+	renderFragment func(uint) (string, error),
+) (map[string]string, error) {
+	fragments := map[string]string{}
+	for fragmentIndex := range fragmentCount {
+		fragmentBody, err := renderFragment(fragmentIndex)
+		if err != nil {
+			return nil, err
+		}
+		fragments[fragmentKeyFormatter(fragmentIndex)] = fragmentBody
+	}
+	return fragments, nil
+}
+
 func (generator demoGenerator) buildFragments(
 	pagesTotal uint, itemsPerPage, allRecordsItemsPerPage uiStructural.ItemsPerPage,
 	renderFragment func(
 		pageNumber uint, itemsPerPage uiStructural.ItemsPerPage,
 	) (string, error),
 ) (map[string]string, error) {
-	fragments := map[string]string{}
-	for pageNumber := range pagesTotal {
-		fragmentBody, err := renderFragment(pageNumber, itemsPerPage)
-		if err != nil {
-			return nil, err
-		}
-		fragments[generator.formatFragmentKey(pageNumber, itemsPerPage)] = fragmentBody
+	fragments, err := generator.buildFragmentMap(
+		pagesTotal,
+		func(pageNumber uint) string {
+			return generator.formatFragmentKey(pageNumber, itemsPerPage)
+		},
+		func(pageNumber uint) (string, error) {
+			return renderFragment(pageNumber, itemsPerPage)
+		},
+	)
+	if err != nil {
+		return nil, err
 	}
 	allRecordsBody, err := renderFragment(0, allRecordsItemsPerPage)
 	if err != nil {
@@ -139,6 +160,28 @@ func (generator demoGenerator) buildDataTableFragments() (map[string]string, err
 		dataTableDemoPagesTotal, dataTableDemoItemsPerPage,
 		uiStructural.ItemsPerPage(len(dataTableDemoRecords)),
 		generator.renderDataTableFragment,
+	)
+}
+
+func (generator demoGenerator) renderDataTableLoadMoreFragment(
+	cursorValue uint,
+) (string, error) {
+	fragmentBody := &bytes.Buffer{}
+	renderErr := DataTableLoadMoreRefreshFragment(cursorValue).
+		Render(context.Background(), fragmentBody)
+	if renderErr != nil {
+		return "", errors.New(
+			"RenderDataTableLoadMoreFragmentFailed: " + renderErr.Error(),
+		)
+	}
+	return fragmentBody.String(), nil
+}
+
+func (generator demoGenerator) buildDataTableLoadMoreFragments() (map[string]string, error) {
+	return generator.buildFragmentMap(
+		dataTableDemoPagesTotal,
+		func(cursorValue uint) string { return fmt.Sprintf("%d", cursorValue) },
+		generator.renderDataTableLoadMoreFragment,
 	)
 }
 
@@ -274,6 +317,11 @@ func main() {
 			assetPath:      dataTableDemoFragmentsAssetPath,
 			buildFragments: generator.buildDataTableFragments,
 			failureLogKey:  "WriteDataTableDemoFragmentsFailed",
+		},
+		{
+			assetPath:      dataTableDemoLoadMoreFragmentsAssetPath,
+			buildFragments: generator.buildDataTableLoadMoreFragments,
+			failureLogKey:  "WriteDataTableDemoLoadMoreFragmentsFailed",
 		},
 		{
 			assetPath:      carouselDemoFragmentsAssetPath,

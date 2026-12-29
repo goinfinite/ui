@@ -4,6 +4,7 @@ UiToolset.RegisterAlpineState(() => {
     refreshDebounceMs: 300,
     refreshOnEvents: [],
     filterQueryParamNames: {},
+    filterMatchPatterns: {},
     pageNumber: 0,
     itemsPerPage: 5,
     searchQuery: "",
