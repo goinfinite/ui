@@ -1,6 +1,12 @@
 # Changelog
 
 ```log
+0.4.1 - 2026/12/29
+fix: keep form text inputs and textareas dark and readable when Chrome autofills them
+test: cover Chrome autofill styling across the form text inputs and textareas
+test: seed the DateTimePicker Locale and Bounds demo state
+docs: update the form context and regenerate the demo page
+
 0.4.0 - 2026/12/28
 feat: add unpaginated Load more mode to DataTable with cursor placeholder, row appending, local retry, and reset on filter/search changes
 feat: add FilterSettings.MatchPattern and emit matchPatterns from active filters in refresh URLs
