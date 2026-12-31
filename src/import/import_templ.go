@@ -186,6 +186,9 @@ var toolsetRandomPasswordJs string
 //go:embed toolset/selectDropdown.js
 var toolsetSelectDropdownJs string
 
+//go:embed toolset/templateScripts.js
+var toolsetTemplateScriptsJs string
+
 //go:embed toolset/unixTimestamp.js
 var toolsetUnixTimestampJs string
 
@@ -198,6 +201,7 @@ var unminifiedToolsetJs = toolsetAlpineStateJs + "\n" +
 	toolsetJsonAjaxJs + "\n" +
 	toolsetRandomPasswordJs + "\n" +
 	toolsetSelectDropdownJs + "\n" +
+	toolsetTemplateScriptsJs + "\n" +
 	toolsetUnixTimestampJs + "\n" +
 	toolsetIndexJs
 

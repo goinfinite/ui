@@ -86,6 +86,67 @@ func TestNumberRangeInputFieldStatePathResolvers(testingHandle *testing.T) {
 	}
 }
 
+func TestNumberRangeInputFieldSliderAlignmentResolver(testingHandle *testing.T) {
+	testCases := []struct {
+		name              string
+		settings          NumberRangeInputFieldSettings
+		expectedAlignment numberRangeSliderAlignment
+	}{
+		{
+			name: "default slider aligns its track with the fieldset center",
+			settings: NumberRangeInputFieldSettings{
+				InputName:       "quantity",
+				TwoWayStatePath: "quantityValue",
+			},
+			expectedAlignment: numberRangeSliderAlignment{
+				TranslateRem:        0.9375,
+				RowPaddingBottomRem: 0,
+			},
+		},
+		{
+			name: "tick labels clear the bottom labels and reserve the label row",
+			settings: NumberRangeInputFieldSettings{
+				InputName:       "quota",
+				TwoWayStatePath: "quotaValue",
+				Track: uiControl.RangeSliderTrackSettings{
+					TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+						{Value: "50", Label: "half"},
+					},
+				},
+			},
+			expectedAlignment: numberRangeSliderAlignment{
+				TranslateRem:        1.5625,
+				RowPaddingBottomRem: 0.3125,
+			},
+		},
+		{
+			name: "hidden slider needs no alignment",
+			settings: NumberRangeInputFieldSettings{
+				InputName:       "quota",
+				TwoWayStatePath: "quotaValue",
+				SliderDisplay:   NumberRangeInputFieldSliderDisplayHidden,
+				Track: uiControl.RangeSliderTrackSettings{
+					TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+						{Value: "50", Label: "half"},
+					},
+				},
+			},
+			expectedAlignment: numberRangeSliderAlignment{},
+		},
+	}
+	for _, testCase := range testCases {
+		testingHandle.Run(testCase.name, func(testingHandle *testing.T) {
+			actualAlignment := testCase.settings.sliderAlignmentResolver()
+			if actualAlignment != testCase.expectedAlignment {
+				testingHandle.Errorf(
+					"SliderAlignmentMismatch: got %+v, want %+v",
+					actualAlignment, testCase.expectedAlignment,
+				)
+			}
+		})
+	}
+}
+
 func TestNumberRangeInputFieldRendersSeparateBoundsAndLiveSync(testingHandle *testing.T) {
 	var buffer bytes.Buffer
 	renderErr := NumberRangeInputField(NumberRangeInputFieldSettings{
@@ -124,6 +185,13 @@ func TestNumberRangeInputFieldRendersSeparateBoundsAndLiveSync(testingHandle *te
 		`min="0"`,
 		`max="256"`,
 		`step="1"`,
+		`transform: translateY(1.5625rem)`,
+		`padding-bottom: 0.3125rem`,
+		`data-ui-number-range-slider-wrapper`,
+		`data-ui-number-range-slider-translate-rem="1.5625"`,
+		`data-ui-number-range-row`,
+		`data-ui-number-range-row-padding-rem="0.3125"`,
+		`data-ui-number-range-row-padding-source="inline"`,
 		`small apps`,
 		`big apps`,
 		`heavy apps`,

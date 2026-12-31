@@ -212,6 +212,7 @@ templ NumberRangeInputFieldDemo() {
 			{Title: "Slider Display", Icon: "ph-arrows-in-line-horizontal", Content: NumberRangeInputFieldSliderDisplayExample()},
 			{Title: "Slider Appearance", Icon: "ph-palette", Content: NumberRangeInputFieldSliderAppearanceExample()},
 			{Title: "Separate Bounds & Live Sync", Icon: "ph-arrows-out-line-horizontal", Content: NumberRangeInputFieldSeparateBoundsExample()},
+			{Title: "Tick Label Orientations", Icon: "ph-text-aa", Content: NumberRangeInputFieldTickLabelOrientationsExample()},
 			{Title: "Sizes", Icon: "ph-ruler", Content: NumberRangeInputFieldSizesExample()},
 		})
 	</div>
@@ -246,7 +247,7 @@ templ NumberRangeInputFieldSeparateBoundsExample() {
 	}}
 	@DemoExampleCard(
 		"Separate Bounds & Live Sync",
-		"InputMin, InputMax, and InputStep bound the number box on their own; Min, Max, and Step bound the slider. Typing above the slider max keeps the input value and clamps only the slider. ShouldSyncSliderOnInput moves the slider on every keystroke while the commit still waits for change. TickLabels adds text labels below the track.",
+		"InputMin, InputMax, and InputStep bound the number box on their own; Min, Max, and Step bound the slider. Typing above the slider max keeps the input value and clamps only the slider. ShouldSyncSliderOnInput moves the slider on every keystroke while the commit still waits for change. TickLabels adds text labels below the track, and tick marks include the final track endpoint within the 200-interval guard.",
 		"/form/numberRangeInputField.templ", separateBoundsUsage,
 	) {
 		<div class="flex flex-col gap-4" x-data="{cpuQuota: 64, cpuQuotaSlider: 64}">
@@ -276,6 +277,125 @@ templ NumberRangeInputFieldSeparateBoundsExample() {
 				cpuQuota: <span x-text="cpuQuota"></span>,
 				cpuQuotaSlider: <span x-text="cpuQuotaSlider"></span>
 			</p>
+		</div>
+	}
+}
+
+templ NumberRangeInputFieldTickLabelOrientationsExample() {
+	{{
+		orientationsUsage := `@uiForm.NumberRangeInputField(uiForm.NumberRangeInputFieldSettings{
+	InputName:       "cpuQuota",
+	Label:           "CPU Quota",
+	TwoWayStatePath: "cpuQuota",
+
+	// OptionalFields
+	IsValueLabelsHidden: true,
+	Min:                 "0",
+	Max:                 "100",
+	Step:                "1",
+	Track: uiControl.RangeSliderTrackSettings{
+		TicksEnabled:         true,
+		TickStep:             "25",
+		TickLabelOffsetRem:   0.125,
+		TickLabelOrientation: uiControl.RangeSliderTrackTickLabelOrientationCustom,
+		TickLabelAngle:       30,
+		TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+			{Value: "10", Label: "small apps"},
+			{Value: "50", Label: "medium apps"},
+			{Value: "100", Label: "large apps"},
+		},
+	},
+})`
+	}}
+	@DemoExampleCard(
+		"Tick Label Orientations",
+		"Track.TickLabelOrientation and Track.TickLabelAngle rotate tick labels below the slider. IsValueLabelsHidden removes the bottom bounds labels so Track.TickLabelOffsetRem can set a custom gap to the track; visible bounds labels or bubbles still keep their clearance when larger. The number field slider measures the rotated labels so the track stays aligned with the fieldset and the labels stay contained.",
+		"/form/numberRangeInputField.templ", orientationsUsage,
+	) {
+		<div
+			class="flex flex-col gap-6"
+			x-data="{cpuQuotaHorizontal: 50, cpuQuotaDiagonal: 50, cpuQuotaVertical: 50, cpuQuotaCustom: 50}"
+		>
+			@uiForm.NumberRangeInputField(uiForm.NumberRangeInputFieldSettings{
+				InputName:           "cpuQuotaOrientationHorizontal",
+				Label:               "CPU Quota (horizontal)",
+				TwoWayStatePath:     "cpuQuotaHorizontal",
+				IsValueLabelsHidden: true,
+				Min:                 "0",
+				Max:                 "100",
+				Step:                "1",
+				Track: uiControl.RangeSliderTrackSettings{
+					TicksEnabled:         true,
+					TickStep:             "25",
+					TickLabelOrientation: uiControl.RangeSliderTrackTickLabelOrientationHorizontal,
+					TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+						{Value: "10", Label: "small apps"},
+						{Value: "50", Label: "medium apps"},
+						{Value: "100", Label: "large apps"},
+					},
+				},
+			})
+			@uiForm.NumberRangeInputField(uiForm.NumberRangeInputFieldSettings{
+				InputName:           "cpuQuotaOrientationDiagonal",
+				Label:               "CPU Quota (diagonal)",
+				TwoWayStatePath:     "cpuQuotaDiagonal",
+				IsValueLabelsHidden: true,
+				Min:                 "0",
+				Max:                 "100",
+				Step:                "1",
+				Track: uiControl.RangeSliderTrackSettings{
+					TicksEnabled:         true,
+					TickStep:             "25",
+					TickLabelOffsetRem:   0.125,
+					TickLabelOrientation: uiControl.RangeSliderTrackTickLabelOrientationDiagonal,
+					TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+						{Value: "10", Label: "small apps"},
+						{Value: "50", Label: "medium apps"},
+						{Value: "100", Label: "large apps"},
+					},
+				},
+			})
+			@uiForm.NumberRangeInputField(uiForm.NumberRangeInputFieldSettings{
+				InputName:           "cpuQuotaOrientationVertical",
+				Label:               "CPU Quota (vertical)",
+				TwoWayStatePath:     "cpuQuotaVertical",
+				IsValueLabelsHidden: true,
+				Min:                 "0",
+				Max:                 "100",
+				Step:                "1",
+				Track: uiControl.RangeSliderTrackSettings{
+					TicksEnabled:         true,
+					TickStep:             "25",
+					TickLabelOffsetRem:   0.125,
+					TickLabelOrientation: uiControl.RangeSliderTrackTickLabelOrientationVertical,
+					TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+						{Value: "10", Label: "small apps"},
+						{Value: "50", Label: "medium apps"},
+						{Value: "100", Label: "large apps"},
+					},
+				},
+			})
+			@uiForm.NumberRangeInputField(uiForm.NumberRangeInputFieldSettings{
+				InputName:           "cpuQuotaOrientationCustom",
+				Label:               "CPU Quota (custom 30°)",
+				TwoWayStatePath:     "cpuQuotaCustom",
+				IsValueLabelsHidden: true,
+				Min:                 "0",
+				Max:                 "100",
+				Step:                "1",
+				Track: uiControl.RangeSliderTrackSettings{
+					TicksEnabled:         true,
+					TickStep:             "25",
+					TickLabelOffsetRem:   0.125,
+					TickLabelOrientation: uiControl.RangeSliderTrackTickLabelOrientationCustom,
+					TickLabelAngle:       30,
+					TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+						{Value: "10", Label: "small apps"},
+						{Value: "50", Label: "medium apps"},
+						{Value: "100", Label: "large apps"},
+					},
+				},
+			})
 		</div>
 	}
 }

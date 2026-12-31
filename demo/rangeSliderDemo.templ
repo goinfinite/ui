@@ -426,6 +426,94 @@ templ RangeSliderStepsTicksExample() {
 	}
 }
 
+templ RangeSliderTickLabelOrientationsExample() {
+	{{
+		orientationsUsage := `@uiControl.RangeSlider(uiControl.RangeSliderSettings{
+	ThumbValueTwoWayStatePath: "sliderValue",
+
+	// OptionalFields
+	Track: uiControl.RangeSliderTrackSettings{
+		TicksEnabled:         true,
+		TickStep:             "25",
+		TickLabelOffsetRem:   0.125,
+		TickLabelOrientation: uiControl.RangeSliderTrackTickLabelOrientationCustom,
+		TickLabelAngle:       30,
+		TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+			{Value: "10", Label: "small apps"},
+			{Value: "50", Label: "medium apps"},
+			{Value: "100", Label: "large apps"},
+		},
+	},
+})`
+	}}
+	@DemoExampleCard(
+		"Tick Label Orientations",
+		"TickLabelOrientation keeps labels horizontal by default, or rotates them diagonally (-45°) or vertically (-90°). Custom uses TickLabelAngle in CSS degrees, where positive turns clockwise. TickLabelOffsetRem sets a custom gap below the track; bottom bounds labels or bubbles still keep their clearance when larger. Rotated labels reserve their measured height below the track and still stay inside the track edges.",
+		"/control/rangeSlider.templ", orientationsUsage,
+	) {
+		<div class="flex flex-col gap-6" x-data="{sliderValue: 50}">
+			@uiControl.RangeSlider(uiControl.RangeSliderSettings{
+				ThumbValueTwoWayStatePath: "sliderValue",
+				TrackStartValue:           "0",
+				TrackEndValue:             "100",
+				Thumb: uiControl.RangeSliderThumbSettings{
+					AriaLabel: "Diagonal tick labels",
+				},
+				Track: uiControl.RangeSliderTrackSettings{
+					TicksEnabled:         true,
+					TickStep:             "25",
+					TickLabelOffsetRem:   0.125,
+					TickLabelOrientation: uiControl.RangeSliderTrackTickLabelOrientationDiagonal,
+					TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+						{Value: "10", Label: "small apps"},
+						{Value: "50", Label: "medium apps"},
+						{Value: "100", Label: "large apps"},
+					},
+				},
+			})
+			@uiControl.RangeSlider(uiControl.RangeSliderSettings{
+				ThumbValueTwoWayStatePath: "sliderValue",
+				TrackStartValue:           "0",
+				TrackEndValue:             "100",
+				Thumb: uiControl.RangeSliderThumbSettings{
+					AriaLabel: "Vertical tick labels",
+				},
+				Track: uiControl.RangeSliderTrackSettings{
+					TicksEnabled:         true,
+					TickStep:             "25",
+					TickLabelOffsetRem:   0.125,
+					TickLabelOrientation: uiControl.RangeSliderTrackTickLabelOrientationVertical,
+					TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+						{Value: "10", Label: "small apps"},
+						{Value: "50", Label: "medium apps"},
+						{Value: "100", Label: "large apps"},
+					},
+				},
+			})
+			@uiControl.RangeSlider(uiControl.RangeSliderSettings{
+				ThumbValueTwoWayStatePath: "sliderValue",
+				TrackStartValue:           "0",
+				TrackEndValue:             "100",
+				Thumb: uiControl.RangeSliderThumbSettings{
+					AriaLabel: "Custom tick labels",
+				},
+				Track: uiControl.RangeSliderTrackSettings{
+					TicksEnabled:         true,
+					TickStep:             "25",
+					TickLabelOffsetRem:   0.125,
+					TickLabelOrientation: uiControl.RangeSliderTrackTickLabelOrientationCustom,
+					TickLabelAngle:       30,
+					TickLabels: []uiControl.RangeSliderTrackTickLabelSettings{
+						{Value: "10", Label: "small apps"},
+						{Value: "50", Label: "medium apps"},
+						{Value: "100", Label: "large apps"},
+					},
+				},
+			})
+		</div>
+	}
+}
+
 templ RangeSliderTrackTooltipExample() {
 	{{
 		tooltipUsage := `@uiControl.RangeSlider(uiControl.RangeSliderSettings{
@@ -573,10 +661,10 @@ templ RangeSliderDualModeExample() {
 				TrackEndValue:                  "100",
 				TrackSteps:                     "1",
 				Thumb: uiControl.RangeSliderThumbSettings{
-					BackgroundColor:      "emerald-500",
-					AriaLabel:            "Minimum price",
-					ValueBubbleEnabled:   true,
-					ValueBubbleRingColor: "emerald-200",
+					BackgroundColor:          "emerald-500",
+					AriaLabel:                "Minimum price",
+					ValueBubbleEnabled:       true,
+					ValueBubbleRingColor:     "emerald-200",
 					ValueBubbleRingThickness: uiToolset.RingThicknessSm,
 				},
 				ThumbUpper: uiControl.RangeSliderThumbSettings{
@@ -797,6 +885,7 @@ templ RangeSliderDemo() {
 			{Title: "Track Labels", Icon: "ph-tag", Content: RangeSliderTrackLabelsExample()},
 			{Title: "Track Colors & Icons", Icon: "ph-paint-brush", Content: RangeSliderTrackColorsExample()},
 			{Title: "Steps & Ticks", Icon: "ph-dots-nine", Content: RangeSliderStepsTicksExample()},
+			{Title: "Tick Label Orientations", Icon: "ph-text-aa", Content: RangeSliderTickLabelOrientationsExample()},
 			{Title: "Track Tooltip", Icon: "ph-cursor-click", Content: RangeSliderTrackTooltipExample()},
 			{Title: "Dual-Thumb Mode", Icon: "ph-arrows-left-right", Content: RangeSliderDualModeExample()},
 			{Title: "Static Thumb Values", Icon: "ph-hash", Content: RangeSliderStaticValuesExample()},

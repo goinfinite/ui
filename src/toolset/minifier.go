@@ -71,7 +71,7 @@ func MinifierTemplate(componentSettings MinifierSettings) templ.Component {
 }
 
 func MinifierTemplateJs(unminifiedContent *string) templ.Component {
-	return templ.Raw(`<script type="text/javascript" charset="UTF-8">` + *MinifierJs(unminifiedContent) + `</script>`)
+	return templ.Raw(`<script type="text/javascript" charset="UTF-8" data-ui-template-script>` + *MinifierJs(unminifiedContent) + `</script>`)
 }
 
 func MinifierTemplateCss(unminifiedContent *string) templ.Component {

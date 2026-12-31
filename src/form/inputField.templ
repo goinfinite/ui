@@ -49,6 +49,7 @@ type inputFieldSizeTokens struct {
 	AffixPadding   string
 	InputPadding   string
 	LabelOffset    string
+	LabelOffsetRem float64
 	LeftPadding    string
 	LegendBand     string
 	LegendTextSize string
@@ -63,6 +64,7 @@ func inputFieldSizeTokensResolver(size string) inputFieldSizeTokens {
 			LeftPadding:    "pl-1",
 			InputPadding:   "p-1 pt-0",
 			LabelOffset:    "0.5",
+			LabelOffsetRem: 0.125,
 			LegendBand:     "1.15",
 			LegendTextSize: "text-[0.625rem]",
 			TextSize:       "text-xs",
@@ -73,6 +75,7 @@ func inputFieldSizeTokensResolver(size string) inputFieldSizeTokens {
 			LeftPadding:    "pl-1.5",
 			InputPadding:   "p-1.5 pt-0",
 			LabelOffset:    "1",
+			LabelOffsetRem: 0.25,
 			LegendBand:     "1.15",
 			LegendTextSize: "text-[0.625rem]",
 			TextSize:       "text-xs",
@@ -83,6 +86,7 @@ func inputFieldSizeTokensResolver(size string) inputFieldSizeTokens {
 			LeftPadding:    "pl-2",
 			InputPadding:   "p-2 pt-0",
 			LabelOffset:    "2",
+			LabelOffsetRem: 0.5,
 			LegendBand:     "1.65",
 			LegendTextSize: "text-sm",
 			TextSize:       "text-base",
@@ -93,6 +97,7 @@ func inputFieldSizeTokensResolver(size string) inputFieldSizeTokens {
 			LeftPadding:    "pl-2.5",
 			InputPadding:   "p-2.5 pt-0",
 			LabelOffset:    "2.5",
+			LabelOffsetRem: 0.625,
 			LegendBand:     "1.65",
 			LegendTextSize: "text-base",
 			TextSize:       "text-lg",
@@ -103,6 +108,7 @@ func inputFieldSizeTokensResolver(size string) inputFieldSizeTokens {
 		LeftPadding:    "pl-1.5",
 		InputPadding:   "p-1.5 pt-0",
 		LabelOffset:    "1.5",
+		LabelOffsetRem: 0.375,
 		LegendBand:     "1.4",
 		LegendTextSize: "text-xs",
 		TextSize:       "text-sm",

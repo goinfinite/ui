@@ -208,7 +208,7 @@ A number box and a slider on one state path. The user types the value or drags i
 - `ShouldSyncSliderOnInput` moves the slider on every keystroke while the input path waits for the `change` commit. Without it the slider follows on `change`.
 - `UnitSuffix` shows as a right affix. `Size` takes an `InputFieldSize*` constant and scales the box and the slider.
 - `SliderDisplay` takes `NumberRangeInputFieldSliderDisplayAlways` (the default), `NumberRangeInputFieldSliderDisplayResponsive`, or `NumberRangeInputFieldSliderDisplayHidden`. Responsive hides the slider while the field container is narrower than 24rem.
-- `Thumb` and `Track` take the `uiControl.RangeSliderThumbSettings` and `uiControl.RangeSliderTrackSettings` values, so the slider takes every RangeSlider appearance field, including `Track.TickLabels`. The field sets the value, the bounds, the size, and the aria label itself.
+- `Thumb` and `Track` take the `uiControl.RangeSliderThumbSettings` and `uiControl.RangeSliderTrackSettings` values, so the slider takes every RangeSlider appearance field, including `Track.TickLabels`, `Track.TickLabelOrientation`, `Track.TickLabelAngle`, and `Track.TickLabelOffsetRem`. The field sets the value, the bounds, the size, and the aria label itself. The track center lines up with the number fieldset center, and tick labels stay inside the track; rotated labels reserve their measured height without moving the aligned track.
 - `IsValueLabelsHidden` hides the track end value labels, which show by default.
 - The box submits under `InputName`.
 

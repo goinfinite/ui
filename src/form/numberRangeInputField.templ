@@ -2,6 +2,7 @@ package uiForm
 
 import (
 	_ "embed"
+	"strconv"
 
 	uiControl "github.com/goinfinite/ui/src/control"
 	uiToolset "github.com/goinfinite/ui/src/toolset"
@@ -137,25 +138,77 @@ func (componentSettings NumberRangeInputFieldSettings) sliderTrackResolver() uiC
 	return trackSettings
 }
 
-templ numberRangeSlider(rangeSettings NumberRangeInputFieldSettings) {
-	{{ sliderBounds := rangeSettings.boundsResolver() }}
-	{{ thumbSettings := rangeSettings.Thumb }}
+func (componentSettings NumberRangeInputFieldSettings) sliderSettingsResolver() uiControl.RangeSliderSettings {
+	sliderBounds := componentSettings.boundsResolver()
+	thumbSettings := componentSettings.Thumb
 	if thumbSettings.AriaLabel == "" {
-		{{ thumbSettings.AriaLabel = rangeSettings.Label }}
+		thumbSettings.AriaLabel = componentSettings.Label
 	}
 	if thumbSettings.AriaLabelOneWayStatePath == "" {
-		{{ thumbSettings.AriaLabelOneWayStatePath = rangeSettings.LabelOneWayStatePath }}
+		thumbSettings.AriaLabelOneWayStatePath = componentSettings.LabelOneWayStatePath
 	}
-	<div class="w-full pb-4">
-		@uiControl.RangeSlider(uiControl.RangeSliderSettings{
-			Size:                      rangeSettings.Size,
-			Thumb:                     thumbSettings,
-			Track:                     rangeSettings.sliderTrackResolver(),
-			ThumbValueTwoWayStatePath: "numberRangeSliderValue",
-			TrackStartValue:           sliderBounds.Min,
-			TrackEndValue:             sliderBounds.Max,
-			TrackSteps:                sliderBounds.Step,
-		})
+	return uiControl.RangeSliderSettings{
+		Size:                      componentSettings.Size,
+		Thumb:                     thumbSettings,
+		Track:                     componentSettings.sliderTrackResolver(),
+		ThumbValueTwoWayStatePath: "numberRangeSliderValue",
+		TrackStartValue:           sliderBounds.Min,
+		TrackEndValue:             sliderBounds.Max,
+		TrackSteps:                sliderBounds.Step,
+	}
+}
+
+type numberRangeSliderWrapperPadding struct {
+	Class string
+	Rem   float64
+}
+
+func (componentSettings NumberRangeInputFieldSettings) sliderWrapperPaddingResolver() numberRangeSliderWrapperPadding {
+	return numberRangeSliderWrapperPadding{Class: "pb-4", Rem: 1.0}
+}
+
+type numberRangeSliderAlignment struct {
+	TranslateRem        float64
+	RowPaddingBottomRem float64
+}
+
+func (componentSettings NumberRangeInputFieldSettings) sliderAlignmentResolver() numberRangeSliderAlignment {
+	if componentSettings.SliderDisplay == NumberRangeInputFieldSliderDisplayHidden {
+		return numberRangeSliderAlignment{}
+	}
+	sliderSettings := componentSettings.sliderSettingsResolver()
+	layout := sliderSettings.VerticalLayoutResolver()
+	sizeTokens := inputFieldSizeTokensResolver(componentSettings.Size)
+	wrapperBottomPaddingRem := componentSettings.sliderWrapperPaddingResolver().Rem
+	wrapperHeightRem := layout.RootHeightRem + wrapperBottomPaddingRem
+	translateRem := wrapperHeightRem/2 - layout.TrackCenterRem - sizeTokens.LabelOffsetRem/2
+	overflowRem := layout.TrackHeightRem/2 + layout.BottomContentBelowTrackRem - wrapperHeightRem/2 - sizeTokens.LabelOffsetRem/2
+	rowPaddingBottomRem := 0.0
+	if overflowRem > 0 {
+		rowPaddingBottomRem = overflowRem
+	}
+	return numberRangeSliderAlignment{
+		TranslateRem:        translateRem,
+		RowPaddingBottomRem: rowPaddingBottomRem,
+	}
+}
+
+templ numberRangeSlider(rangeSettings NumberRangeInputFieldSettings, sliderAlignment numberRangeSliderAlignment) {
+	{{ sliderTranslateRemText := strconv.FormatFloat(sliderAlignment.TranslateRem, 'f', -1, 64) }}
+	{{ sliderWrapperStyle := "" }}
+	if sliderAlignment.TranslateRem != 0 {
+		{{ sliderWrapperStyle = "transform: translateY(" + sliderTranslateRemText + "rem)" }}
+	}
+	{{ sliderWrapperClass := "w-full " + rangeSettings.sliderWrapperPaddingResolver().Class }}
+	<div
+		class={ sliderWrapperClass }
+		data-ui-number-range-slider-wrapper
+		data-ui-number-range-slider-translate-rem={ sliderTranslateRemText }
+		if sliderWrapperStyle != "" {
+			style={ sliderWrapperStyle }
+		}
+	>
+		@uiControl.RangeSlider(rangeSettings.sliderSettingsResolver())
 	</div>
 }
 
@@ -165,6 +218,23 @@ templ NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) {
 	{{ sliderBounds := componentSettings.boundsResolver() }}
 	{{ inputStatePath := componentSettings.inputStatePathResolver() }}
 	{{ sliderStatePath := componentSettings.sliderStatePathResolver() }}
+	{{ sliderAlignment := componentSettings.sliderAlignmentResolver() }}
+	{{ rowClasses := "flex w-full flex-row items-center gap-4" }}
+	{{ rowStyle := "" }}
+	{{ rowPaddingRem := sliderAlignment.RowPaddingBottomRem }}
+	{{ rowPaddingRemText := strconv.FormatFloat(rowPaddingRem, 'f', -1, 64) }}
+	{{ rowPaddingSource := "none" }}
+	if rowPaddingRem > 0 {
+		if componentSettings.SliderDisplay == NumberRangeInputFieldSliderDisplayResponsive {
+			{{ rowClasses += " @sm:pb-[" + rowPaddingRemText + "rem]" }}
+			{{ rowPaddingSource = "class" }}
+		}
+		if componentSettings.SliderDisplay != NumberRangeInputFieldSliderDisplayResponsive &&
+			componentSettings.SliderDisplay != NumberRangeInputFieldSliderDisplayHidden {
+			{{ rowStyle = "padding-bottom: " + rowPaddingRemText + "rem" }}
+			{{ rowPaddingSource = "inline" }}
+		}
+	}
 	{{ boxClasses := "w-1/3 shrink-0" }}
 	{{ sliderClasses := "flex min-w-0 grow items-center" }}
 	switch componentSettings.SliderDisplay {
@@ -176,16 +246,25 @@ templ NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) {
 	}
 	<div
 		class="@container w-full"
+		data-ui-number-range-root
 		x-data={ templ.JSFuncCall("numberRangeInputField", inputBounds.Min, inputBounds.Max, inputBounds.Step, sliderBounds.Min, sliderBounds.Max, sliderBounds.Step, inputStatePath, sliderStatePath, componentSettings.ShouldSyncSliderOnInput) }
 		x-effect={ "syncNumberRangeInputFromPath(" + inputStatePath + ")" }
 	>
-		<div class="flex w-full flex-row items-center gap-4">
+		<div
+			class={ rowClasses }
+			data-ui-number-range-row
+			data-ui-number-range-row-padding-rem={ rowPaddingRemText }
+			data-ui-number-range-row-padding-source={ rowPaddingSource }
+			if rowStyle != "" {
+				style={ rowStyle }
+			}
+		>
 			<div class={ boxClasses }>
 				@numberRangeBox(componentSettings, inputStatePath)
 			</div>
 			if componentSettings.SliderDisplay != NumberRangeInputFieldSliderDisplayHidden {
 				<div class={ sliderClasses }>
-					@numberRangeSlider(componentSettings)
+					@numberRangeSlider(componentSettings, sliderAlignment)
 				</div>
 			}
 		</div>

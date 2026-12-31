@@ -86,7 +86,8 @@ The minifier uses [esbuild](https://github.com/evanw/esbuild) to shrink JavaScri
 - `Minifier(MinifierSettings)` minifies JavaScript or CSS and returns a string pointer.
 - `MinifierJs(unminifiedContent)` minifies JavaScript. `MinifierCss(unminifiedContent)` minifies CSS.
 - `MinifierTemplate(MinifierSettings)` returns a `templ.Component`.
-- `MinifierTemplateJs(unminifiedContent)` returns a `<script>` tag. `MinifierTemplateCss(unminifiedContent)` returns a `<style>` tag.
+- `MinifierTemplateJs(unminifiedContent)` returns an inline `<script>` tag marked with `data-ui-template-script`, so the toolset can execute it once when it lands inside template content after an HTMX swap. `MinifierTemplateCss(unminifiedContent)` returns a `<style>` tag.
+- `data-ui-template-script` is a trust marker. Use it only on trusted inline scripts the library or application emits; never add it to script content built from user input.
 
 Embed the source file and render it minified:
 

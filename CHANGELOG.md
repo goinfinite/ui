@@ -1,6 +1,15 @@
 # Changelog
 
 ```log
+0.4.3 - 2026/12/30
+fix: register Alpine state scripts inside x-if templates and out-of-band swaps, scoped to swapped nodes and cleaned up after execution
+feat: add RangeSlider Track.TickLabelOrientation with horizontal, diagonal, vertical, and custom angle modes with measured spacing and a TickLabelOffsetRem gap override
+fix: keep RangeSlider Track.TickLabels inside the track and reserve top/bottom padding for Track value labels so adjacent sliders do not overlap
+fix: include the final RangeSlider track endpoint in tick marks
+fix: align the NumberRangeInputField slider track with the number fieldset and reserve the tick-label space below it
+test: cover HTMX swap state registration and trusted template script scoping, clamped and rotated tick labels, custom tick-label offsets, endpoint tick marks, and the aligned NumberRangeInputField track
+docs: update the component contexts, add tick label orientation demos, and regenerate the demo page
+
 0.4.2 - 2026/12/29
 fix: show every SearchableSelectInput option when reopening a selected single select
 fix: reset SearchableSelectInput search state on bound changes and custom values

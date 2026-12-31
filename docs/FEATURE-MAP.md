@@ -221,14 +221,15 @@ Interactive button component with customizable label, icons (left/right/top usin
 
 ## Number Range Input Field
 
-Number box and slider with optional separate input and slider bounds, steps, and state paths. The box edits a local draft and commits on change: it clamps the draft to the input bounds, snaps it to the input step, and writes a number to the input path. The slider stays clamped to its own bounds and writes back to the input path; an input value above the slider max is preserved. Optional live sync moves the slider on input while the commit waits for change. The slider renders always, hides below a 24rem container, or never renders, and takes its appearance from the uiControl RangeSlider thumb and track settings, including tick labels.
+Number box and slider with optional separate input and slider bounds, steps, and state paths. The box edits a local draft and commits on change: it clamps the draft to the input bounds, snaps it to the input step, and writes a number to the input path. The slider stays clamped to its own bounds and writes back to the input path; an input value above the slider max is preserved. Optional live sync moves the slider on input while the commit waits for change. The slider renders always, hides below a 24rem container, or never renders, and takes its appearance from the uiControl RangeSlider thumb and track settings, including tick labels. The track center aligns with the number fieldset center, and the row reserves the space for the tick labels below the track, including rotated labels measured from the shared RangeSlider label state.
 
 **Flow:**
 
-1. `src/form/numberRangeInputField.templ` — Settings, input and slider bound resolvers, state-path defaults, the box and slider sub-templates, the slider display layout, live-sync wiring, the LabelOneWayStatePath forwarding to the number box and slider accessible name, and the thumb and track appearance passthrough
-2. `src/form/numberRangeInputFieldState.js` — Alpine draft, local slider value, path synchronization, clamp-and-snap commit, and optional live typed-value slider update
+1. `src/form/numberRangeInputField.templ` — Settings, input and slider bound resolvers, state-path defaults, the box and slider sub-templates, the slider display layout, the slider alignment resolver that translates the wrapper and reserves the label row, live-sync wiring, the LabelOneWayStatePath forwarding to the number box and slider accessible name, and the thumb and track appearance passthrough
+2. `src/form/numberRangeInputFieldState.js` — Alpine draft, local slider value, path synchronization, clamp-and-snap commit, optional live typed-value slider update, and the tick-label height listener that applies measured RangeSlider height to the form-owned wrapper transform and row padding
 3. `src/form/inputField.templ` — Renders the number box, the unit affix, and the floating label
 4. `src/control/rangeSlider.templ` — Renders the slider, clamps its own value, and draws tick marks and text tick labels
+5. `src/control/rangeSliderState.js` — Shared tick and tick-label Alpine state: computes endpoint-inclusive tick percents, measures and rotates track tick labels, and reports the measured height through the slider root for the form state to consume
 
 ---
 
@@ -276,12 +277,13 @@ Repeatable table of rows built from column definitions. Each cell renders throug
 
 ## Range Slider
 
-Input range slider control with min/max constraints, step values, bidirectional Alpine.js state binding for numeric input, optional tick marks and text tick labels, value bubbles with an always or hover display mode, an optional track hover tooltip that previews the value under the pointer, and static or one-way-state accessible names for single and dual thumbs.
+Input range slider control with min/max constraints, step values, bidirectional Alpine.js state binding for numeric input, top and bottom bounds labels that stay inside the slider root, optional tick marks (including the final endpoint within the 200-interval guard) and text tick labels that stay inside the track and support horizontal, diagonal, vertical, or custom rotation with an optional custom gap override, value bubbles with an always or hover display mode, an optional track hover tooltip that previews the value under the pointer, and static or one-way-state accessible names for single and dual thumbs.
 
 **Flow:**
 
-1. `src/control/rangeSlider.templ` — Component definition with RangeSliderSettings struct supporting single and dual thumb state paths, the AriaLabelOneWayStatePath thumb binding, and RangeSliderTrackTickLabelSettings text labels positioned by track value
-2. `src/control/rangeSlider_templ.go` — Compiled output rendering input[type="range"] with custom styling and state binding
+1. `src/control/rangeSlider.templ` — Component definition with RangeSliderSettings struct supporting single and dual thumb state paths, the AriaLabelOneWayStatePath thumb binding, RangeSliderTrackTickLabelSettings text labels positioned, clamped, and rotated inside the track layer, and RangeSliderSettings.VerticalLayoutResolver for composed track alignment
+2. `src/control/rangeSliderState.js` — Shared tick and tick-label Alpine state: computes endpoint-inclusive tick percents, measures the tick-label layer and its labels, rotates and edge-clamps each label, observes size changes, and reports the measured extra height through the slider root
+3. `src/control/rangeSlider_templ.go` — Compiled output rendering input[type="range"] with custom styling and state binding
 
 ---
 
@@ -549,14 +551,15 @@ Consolidated export of all third-party library dependencies (Alpine.js, UnoCSS r
 
 ## JavaScript Toolset
 
-Bundled utility functions for client-side operations: random password generation, Unix timestamp formatting, the fixed-viewport select-dropdown positioning and controller, loading overlay toggle, JSON AJAX requests, API response message resolution, and Alpine.js lifecycle hooks.
+Bundled utility functions for client-side operations: random password generation, Unix timestamp formatting, the fixed-viewport select-dropdown positioning and controller, template script execution after HTMX swaps, loading overlay toggle, JSON AJAX requests, API response message resolution, and Alpine.js lifecycle hooks.
 
 **Flow:**
 
-1. `src/import/toolset/index.js` — UiToolset assembly; sibling files own one concern each: Alpine state registration, loading overlay, API response resolution, JsonAjax, password generation, Unix timestamp formatting, and the select-dropdown positioning resolver and controller
-2. `src/import/toolset/unixTimestamp.js` — UnixTimestamp.ToIsoDate and UnixTimestamp.ToRfc1123; both take Unix seconds, format in UTC, and reject a non-number or a year outside 0000-9999 with InvalidUnixTimestamp
-3. `src/import/import.templ` — HeadTagsToolset() component concatenating the toolset files and embedding the minified result in a script tag via MinifierTemplateJs()
-4. `src/toolset/minifier.go` — esbuild-based minifier called by MinifierTemplateJs() to minify JS before rendering
+1. `src/import/toolset/index.js` — UiToolset assembly; sibling files own one concern each: Alpine state registration, loading overlay, API response resolution, JsonAjax, password generation, template script execution after HTMX swaps, Unix timestamp formatting, and the select-dropdown positioning resolver and controller
+2. `src/import/toolset/templateScripts.js` — Executes trusted inline template scripts marked with `data-ui-template-script` inside nodes added by the swap, including out-of-band swaps, once after a swap; classic scripts run before Alpine initializes them
+3. `src/import/toolset/unixTimestamp.js` — UnixTimestamp.ToIsoDate and UnixTimestamp.ToRfc1123; both take Unix seconds, format in UTC, and reject a non-number or a year outside 0000-9999 with InvalidUnixTimestamp
+4. `src/import/import.templ` — HeadTagsToolset() component concatenating the toolset files and embedding the minified result in a script tag via MinifierTemplateJs()
+5. `src/toolset/minifier.go` — esbuild-based minifier called by MinifierTemplateJs() to minify JS before rendering
 
 ---
 

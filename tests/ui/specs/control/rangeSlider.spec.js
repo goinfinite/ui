@@ -1,5 +1,6 @@
 import { openExamplePanel } from "../../examplePanel.js";
 import { expect, test } from "../../fixture.js";
+import { expectTickLabelContained } from "../../tickLabelGeometry.js";
 
 const sliderSection = "#range-slider-demo";
 const trackRightInsetPx = 2;
@@ -276,9 +277,13 @@ test.describe("RangeSlider", () => {
     await expect(labels.nth(1)).toHaveText("medium");
     await expect(labels.nth(2)).toHaveText("large");
     const trackBox = await trackOf(slider).boundingBox();
+    const rootBox = await slider
+      .locator("xpath=ancestor::div[@data-ui-range-slider-root][1]")
+      .boundingBox();
     const smallBox = await labels.nth(0).boundingBox();
     const mediumBox = await labels.nth(1).boundingBox();
     const largeBox = await labels.nth(2).boundingBox();
+    const trackRightEdge = trackBox.x + trackBox.width;
     expect(smallBox.y).toBeGreaterThan(trackBox.y + trackBox.height);
     expect(
       Math.abs(
@@ -291,8 +296,104 @@ test.describe("RangeSlider", () => {
       ),
     ).toBeLessThanOrEqual(2);
     expect(
-      Math.abs(largeBox.x + largeBox.width / 2 - (trackBox.x + trackBox.width)),
+      Math.abs(largeBox.x + largeBox.width - trackRightEdge),
     ).toBeLessThanOrEqual(2);
+    for (const labelBox of [smallBox, mediumBox, largeBox]) {
+      expect(labelBox.x).toBeGreaterThanOrEqual(trackBox.x - 0.5);
+      expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(
+        trackRightEdge + 0.5,
+      );
+      expect(labelBox.y + labelBox.height).toBeLessThanOrEqual(
+        rootBox.y + rootBox.height + 0.5,
+      );
+    }
+  });
+
+  test("@browser @control bounds labels stay inside their slider roots", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(page, sliderSection, "Track Labels");
+    const roots = panel.locator("[data-ui-range-slider-root]");
+    await expect(roots).toHaveCount(4);
+    for (const root of await roots.all()) {
+      const rootBox = await root.boundingBox();
+      const labels = root.locator(
+        "[data-ui-range-slider-start-value-label], [data-ui-range-slider-end-value-label]",
+      );
+      await expect(labels).toHaveCount(2);
+      for (const label of await labels.all()) {
+        const labelBox = await label.boundingBox();
+        expect(labelBox.x).toBeGreaterThanOrEqual(rootBox.x - 0.5);
+        expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(
+          rootBox.x + rootBox.width + 0.5,
+        );
+        expect(labelBox.y).toBeGreaterThanOrEqual(rootBox.y - 0.5);
+        expect(labelBox.y + labelBox.height).toBeLessThanOrEqual(
+          rootBox.y + rootBox.height + 0.5,
+        );
+      }
+    }
+  });
+
+  test("@browser @control tick labels re-clamp after a width-only label size change", async ({
+    page,
+  }) => {
+    await openExamplePanel(page, sliderSection, "Steps & Ticks");
+    const slider = sliderByLabel(page, "Labeled ticks");
+    const labels = tickLabelsOf(slider);
+    const lastLabel = labels.nth(2);
+    const trackBox = await trackOf(slider).boundingBox();
+    const initialBox = await lastLabel.boundingBox();
+    await lastLabel.evaluate((element) => {
+      element.textContent = "large apps with a much longer name";
+    });
+    await expect
+      .poll(async () => {
+        const resizedBox = await lastLabel.boundingBox();
+        return {
+          enlarged: resizedBox.width > initialBox.width + 30,
+          contained:
+            resizedBox.x + resizedBox.width <= trackBox.x + trackBox.width + 1,
+        };
+      })
+      .toEqual({ enlarged: true, contained: true });
+  });
+
+  test("@browser @control tick label orientations rotate and stay inside the root", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(
+      page,
+      sliderSection,
+      "Tick Label Orientations",
+    );
+    const orientationCases = [
+      { label: "Diagonal tick labels", angle: -45 },
+      { label: "Vertical tick labels", angle: -90 },
+      { label: "Custom tick labels", angle: 30 },
+    ];
+    for (const orientationCase of orientationCases) {
+      const slider = panel.locator(
+        `input[type=range][aria-label="${orientationCase.label}"]`,
+      );
+      const labels = tickLabelsOf(slider);
+      await expect(labels).toHaveCount(3);
+      const trackBox = await trackOf(slider).boundingBox();
+      const rootBox = await slider
+        .locator("xpath=ancestor::div[@data-ui-range-slider-root][1]")
+        .boundingBox();
+      const firstLabelBox = await labels.first().boundingBox();
+      expect(
+        firstLabelBox.y - (trackBox.y + trackBox.height),
+      ).toBeLessThanOrEqual(4);
+      for (const label of await labels.all()) {
+        await expectTickLabelContained(label, {
+          trackBox,
+          containerBox: rootBox,
+          expectedAngle: orientationCase.angle,
+        });
+      }
+    }
   });
 
   test("@browser @control hovering the track previews the value under the pointer", async ({
