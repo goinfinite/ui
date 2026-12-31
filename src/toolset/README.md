@@ -9,9 +9,12 @@ Resolvers that turn a token into a Tailwind class. Each resolver takes a fallbac
 - `BackgroundColorClassResolver(backgroundColor, fallbackClass)` returns `bg-` plus the token.
 - `TextColorClassResolver(textColor, fallbackClass)` returns `text-` plus the token.
 - `BorderColorClassResolver(borderColor, fallbackClass)` returns `border-` plus the token.
-- `BorderRadiusTokenResolver(borderRadius, fallbackToken)` returns the token when it is a `BorderRadius*` value.
+- `SetDefaultBorderRadius(borderRadius)` sets the shared default for component surfaces that do not set their own radius. Use `BorderRadiusNone` for square edges, any `BorderRadius*` token such as `BorderRadiusXs` through `BorderRadiusXl` for rounded surfaces, or `""` to restore each component's fallback.
+- `DefaultBorderRadiusTokenResolver()` returns the active shared default token, or an empty string when it is unset.
+- `BorderRadiusTokenResolver(borderRadius, fallbackToken)` returns the explicit token, then the shared default, then the fallback token.
 - `BorderRadiusClassResolver(borderRadius, fallbackClass)` returns the class with the token name, for example `rounded-md` for `md`.
-- `ShapeClassResolver(shape, fallbackClass)` returns `rounded-full`, `rounded`, or `rounded-none` for `ShapeCircular`, `ShapeRounded`, or `ShapeSquare`.
+- `BorderRadiusEdgeClassResolver(borderRadius, edge, fallbackClass)` returns one edge radius such as `rounded-l-xl` for an explicit edge such as `l`, `r`, or `t`, using the shared default when the token is empty.
+- `ShapeClassResolver(shape, fallbackClass)` returns `rounded-full`, the shared default radius for `ShapeRounded` or an empty shape, or `rounded-none` for `ShapeSquare`. `ShapeCircular` and `ShapeSquare` stay explicit circle and square overrides.
 - `ShadowClassResolver(shadowSize, fallbackClass)` returns the `shadow-*` class for `none` through `xl`.
 - `RingThicknessClassResolver(ringThickness, fallbackClass)` returns the `ring-*` class for `xs` through `xl`.
 - `RingClassResolver(ringColor, ringThickness)` returns the thickness and color classes. It returns an empty string when either value is missing.

@@ -301,7 +301,7 @@ func Accordion(componentSettings AccordionSettings) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var12 = []any{"mt-4 flex w-full flex-col gap-5 rounded-lg " + contentPaddingClass + " " + contentBackgroundColorClass}
+				var templ_7745c5c3_Var12 = []any{"mt-4 flex w-full flex-col gap-5 " + uiToolset.BorderRadiusClassResolver("", "rounded-lg") + " " + contentPaddingClass + " " + contentBackgroundColorClass}
 				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var12...)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err

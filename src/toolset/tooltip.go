@@ -34,7 +34,8 @@ type TooltipSurfaceSettings struct {
 }
 
 func TooltipSurfaceClassesResolver(settings TooltipSurfaceSettings) string {
-	surfaceClasses := "fixed z-100 invisible w-fit p-1.5 text-xs rounded-md shadow-md"
+	surfaceClasses := "fixed z-100 invisible w-fit p-1.5 text-xs " +
+		BorderRadiusClassResolver("", "rounded-md") + " shadow-md"
 	surfaceClasses += " transition-opacity duration-200 ease-out pointer-events-none"
 	surfaceClasses += " " + BackgroundColorClassResolver(
 		settings.BackgroundColor, "bg-neutral-800/95",

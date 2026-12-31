@@ -210,7 +210,9 @@ func (settings DataTableSettings[Row]) rowStripeClassesResolver() string {
 }
 
 func (settings DataTableSettings[Row]) rootClassesResolver() string {
-	rootClasses := "flex flex-col rounded-md border border-neutral-50/10 bg-neutral-50/2.5"
+	rootClasses := "flex flex-col " +
+		uiToolset.BorderRadiusClassResolver("", "rounded-md") +
+		" border border-neutral-50/10 bg-neutral-50/2.5"
 	if settings.MinWidthClass != "" {
 		rootClasses += " " + settings.MinWidthClass
 	}
@@ -266,7 +268,9 @@ func (settings DataTableSettings[Row]) scrollContainerClassesResolver() string {
 	}
 	isTopEdgeExposed := len(settings.Filters) == 0 && !settings.hasToolbarResolver()
 	if isTopEdgeExposed {
-		containerClasses += " rounded-t-md"
+		containerClasses += " " + uiToolset.BorderRadiusEdgeClassResolver(
+			"", "t", "rounded-t-md",
+		)
 	}
 	return containerClasses
 }

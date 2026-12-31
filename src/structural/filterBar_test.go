@@ -14,8 +14,8 @@ func TestFilterBarChipStyleResolverDefaults(t *testing.T) {
 	if style.TextCase != uiToolset.TextCaseLower {
 		t.Errorf("ChipStyleTextCaseDefault = %q, want %q", style.TextCase, uiToolset.TextCaseLower)
 	}
-	if style.Radius != uiToolset.BorderRadiusMd {
-		t.Errorf("ChipStyleRadiusDefault = %q, want %q", style.Radius, uiToolset.BorderRadiusMd)
+	if style.Radius != "" {
+		t.Errorf("ChipStyleRadiusShouldDeferToTagDefault = %q", style.Radius)
 	}
 	if style.OuterBackgroundColor != "neutral-50/10" {
 		t.Errorf("OuterBackgroundColorDefault = %q", style.OuterBackgroundColor)

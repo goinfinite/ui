@@ -116,7 +116,7 @@ func selectInputOptionAlias(statePath, onChangeFunc, alias string) string {
 }
 
 templ selectInputOptionCheckboxBox() {
-	<span class="flex h-4 w-4 items-center justify-center rounded border-2 border-neutral-50/20 text-transparent transition-colors peer-enabled:peer-hover:border-secondary-500 peer-checked:border-secondary-500 peer-checked:text-secondary-500 peer-focus-visible:ring-2 peer-focus-visible:ring-secondary-500">
+	<span class={ "flex h-4 w-4 items-center justify-center " + uiToolset.BorderRadiusClassResolver("", "rounded") + " border-2 border-neutral-50/20 text-transparent transition-colors peer-enabled:peer-hover:border-secondary-500 peer-checked:border-secondary-500 peer-checked:text-secondary-500 peer-focus-visible:ring-2 peer-focus-visible:ring-secondary-500" }>
 		<i class="ph-bold ph-check text-[0.625rem]"></i>
 	</span>
 }

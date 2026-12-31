@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"log/slog"
 	"strconv"
+
+	uiToolset "github.com/goinfinite/ui/src/toolset"
 )
 
 const (
@@ -80,5 +82,7 @@ func inlineCheckboxGroupOptionRowClassesResolver(
 			rowWidthClass = "w-[calc(100%-" + actionWidthText + "rem)]"
 		}
 	}
-	return rowWidthClass + " -m-1.5 rounded p-1.5 transition-colors hover:bg-neutral-50/10"
+	return rowWidthClass + " -m-1.5 " +
+		uiToolset.BorderRadiusClassResolver("", "rounded") +
+		" p-1.5 transition-colors hover:bg-neutral-50/10"
 }

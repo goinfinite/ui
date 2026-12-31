@@ -142,7 +142,7 @@ templ CronSchedule(componentSettings CronScheduleSettings) {
 					x-text="cronPreviewTextBuilder()"
 				></span>
 				<code
-					class={ "ml-auto rounded px-1.5 py-0.5 font-mono " + sizeTokens.TextSize + " " + previewCodeBackgroundClass + " " + previewCodeTextColorClass + " " + textCaseClass }
+					class={ "ml-auto " + uiToolset.BorderRadiusClassResolver("", "rounded") + " px-1.5 py-0.5 font-mono " + sizeTokens.TextSize + " " + previewCodeBackgroundClass + " " + previewCodeTextColorClass + " " + textCaseClass }
 					x-text="cronExpression || '—'"
 				></code>
 			</div>

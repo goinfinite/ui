@@ -115,7 +115,7 @@ templ Pagination(componentSettings PaginationSettings) {
 					<template x-if="pageItem.pageNumber !== null">
 						<button
 							type="button"
-							class="min-w-6 cursor-pointer rounded border-0 bg-transparent px-1 py-[5px] text-sm font-bold leading-none text-neutral-400 transition-all hover:bg-neutral-50/12.5 hover:text-neutral-50"
+							class={ uiToolset.BorderRadiusClassResolver("", "rounded") + " min-w-6 cursor-pointer border-0 bg-transparent px-1 py-[5px] text-sm font-bold leading-none text-neutral-400 transition-all hover:bg-neutral-50/12.5 hover:text-neutral-50" }
 							:class={ pageNumberPath + " === pageItem.pageNumber && '!bg-neutral-50/15 !text-neutral-50'" }
 							:aria-current={ pageNumberPath + " === pageItem.pageNumber && 'page'" }
 							if componentSettings.IsDisabledOneWayStatePath != "" {

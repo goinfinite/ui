@@ -120,6 +120,7 @@ type DateTimePickerSettings struct {
 }
 
 type dateTimePickerStyleConfig struct {
+	DayBorderRadiusToken       string `json:"dayBorderRadiusToken"`
 	DayDisabledTextColor       string `json:"dayDisabledTextColor"`
 	DayHoverBackgroundColor    string `json:"dayHoverBackgroundColor"`
 	DayMutedTextColor          string `json:"dayMutedTextColor"`
@@ -185,6 +186,9 @@ func dateTimePickerStyleConfigResolver(
 	componentStyle DateTimePickerStyle,
 ) dateTimePickerStyleConfig {
 	return dateTimePickerStyleConfig{
+		DayBorderRadiusToken: uiToolset.BorderRadiusTokenResolver(
+			"", uiToolset.BorderRadiusMd,
+		),
 		DayDisabledTextColor: dateTimePickerTextDefaulter(
 			componentStyle.DayDisabledTextColor, "neutral-600",
 		),

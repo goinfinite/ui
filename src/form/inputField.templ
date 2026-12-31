@@ -197,9 +197,10 @@ templ InputField(componentSettings InputFieldSettings) {
 		}
 	}
 	{{ hasHintTooltip := shouldRenderInputHintTooltip(componentSettings.HintDisplay, componentSettings.HintValue, componentSettings.HintStatePath) }}
+	{{ fieldBorderRadiusClass := uiToolset.BorderRadiusClassResolver("", "rounded") }}
 	<div class="flex w-full flex-col">
 		<fieldset
-			class={ "bg-neutral-50/7.5 relative -mt-" + sizeTokens.LabelOffset + " w-full min-w-0 rounded border border-neutral-50/5 transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30" }
+			class={ "bg-neutral-50/7.5 relative -mt-" + sizeTokens.LabelOffset + " w-full min-w-0 " + fieldBorderRadiusClass + " border border-neutral-50/5 transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30" }
 			if len(fieldsetClassEntries) > 0 {
 				:class={ "{" + strings.Join(fieldsetClassEntries, ", ") + "}" }
 			}
@@ -218,7 +219,7 @@ templ InputField(componentSettings InputFieldSettings) {
 			<div class="flex items-center">
 				if componentSettings.AffixLeftValue != "" || componentSettings.AffixLeftStatePath != "" {
 					<!-- LeftAffix -->
-					{{ leftAffixClasses := "shrink-0 truncate rounded-l border-r border-neutral-50/5 bg-neutral-50/5 text-neutral-400 " + sizeTokens.AffixPadding + " " + sizeTokens.TextSize }}
+					{{ leftAffixClasses := "shrink-0 truncate " + uiToolset.BorderRadiusEdgeClassResolver("", "l", "rounded-l") + " border-r border-neutral-50/5 bg-neutral-50/5 text-neutral-400 " + sizeTokens.AffixPadding + " " + sizeTokens.TextSize }}
 					if componentSettings.AffixLeftWidthPercent == 0 {
 						{{ leftAffixClasses += " max-w-[50%]" }}
 					}
@@ -319,7 +320,7 @@ templ InputField(componentSettings InputFieldSettings) {
 				/>
 				if componentSettings.AffixRightValue != "" || componentSettings.AffixRightStatePath != "" {
 					<!-- RightAffix -->
-					{{ rightAffixClasses := "shrink-0 truncate rounded-r border-l border-neutral-50/5 bg-neutral-50/5 text-neutral-400 " + sizeTokens.AffixPadding + " " + sizeTokens.TextSize }}
+					{{ rightAffixClasses := "shrink-0 truncate " + uiToolset.BorderRadiusEdgeClassResolver("", "r", "rounded-r") + " border-l border-neutral-50/5 bg-neutral-50/5 text-neutral-400 " + sizeTokens.AffixPadding + " " + sizeTokens.TextSize }}
 					if componentSettings.AffixRightWidthPercent == 0 {
 						{{ rightAffixClasses += " max-w-[50%]" }}
 					}

@@ -67,7 +67,7 @@ templ confirmationDialogTargetReferences(settings ConfirmationDialogSettings, to
 		<strong
 			x-show={ settings.TargetNameStatePath + " !== ''" }
 			x-text={ settings.TargetNameStatePath }
-			class={ "inline-block rounded-md border-2 border-dashed px-2 py-1 " + uiToolset.BorderColorClassResolver(tone.TargetChipBorderColor, "") }
+			class={ "inline-block " + uiToolset.BorderRadiusClassResolver("", "rounded-md") + " border-2 border-dashed px-2 py-1 " + uiToolset.BorderColorClassResolver(tone.TargetChipBorderColor, "") }
 		></strong>
 	}
 	if settings.TargetIdStatePath != "" {
@@ -219,7 +219,7 @@ templ confirmationDialog(settings ConfirmationDialogSettings, tone confirmationT
 		{{ settings.HeaderIconPosition = HeaderIconPositionTop }}
 	}
 	if settings.HeaderIconBorderRadius == "" {
-		{{ settings.HeaderIconBorderRadius = uiToolset.BorderRadiusXl }}
+		{{ settings.HeaderIconBorderRadius = uiToolset.BorderRadiusTokenResolver("", uiToolset.BorderRadiusXl) }}
 	}
 	if settings.HeaderIconPaddingSize == "" {
 		{{ settings.HeaderIconPaddingSize = uiToolset.PaddingSizeLg }}

@@ -1055,7 +1055,7 @@ templ RangeSlider(componentSettings RangeSliderSettings) {
 						}
 						<div
 							data-ui-range-slider-track-tooltip
-							class={ "absolute z-50 -translate-x-1/2 pointer-events-none select-none flex items-center justify-center min-w-8 p-1 text-base rounded-full " + trackTooltipPositionClasses + " " + trackTooltipBackgroundColor + " " + trackTooltipTextColor + " " + trackTooltipRingClasses }
+							class={ "absolute z-50 -translate-x-1/2 pointer-events-none select-none flex items-center justify-center min-w-8 p-1 text-base " + uiToolset.BorderRadiusClassResolver("", "rounded-full") + " " + trackTooltipPositionClasses + " " + trackTooltipBackgroundColor + " " + trackTooltipTextColor + " " + trackTooltipRingClasses }
 							x-show="trackTooltipVisible"
 							style="display: none"
 							x-transition.opacity.duration.150ms

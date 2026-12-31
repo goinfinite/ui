@@ -228,6 +228,7 @@ func TestDateTimePickerConfigJsonBuilder(t *testing.T) {
 		`"firstDayOfWeek":"sunday"`,
 		`"isRange":true`,
 		`"timezone":"America/Sao_Paulo"`,
+		`"dayBorderRadiusToken":"md"`,
 		`"daySelectedBackgroundColor":"secondary-500"`,
 		`"dayTextColor":"neutral-100"`,
 	}
@@ -235,6 +236,17 @@ func TestDateTimePickerConfigJsonBuilder(t *testing.T) {
 		if !strings.Contains(configJson, expectedFragment) {
 			t.Errorf("configJson missing fragment %s: %s", expectedFragment, configJson)
 		}
+	}
+}
+
+func TestDateTimePickerDayBorderRadiusTokenUsesSharedDefault(testingHandle *testing.T) {
+	testingHandle.Cleanup(func() {
+		uiToolset.SetDefaultBorderRadius("")
+	})
+	uiToolset.SetDefaultBorderRadius(uiToolset.BorderRadiusXl)
+	configJson := dateTimePickerConfigJsonBuilder(DateTimePickerSettings{})
+	if !strings.Contains(configJson, `"dayBorderRadiusToken":"xl"`) {
+		testingHandle.Errorf("configJson missing shared day radius token: %s", configJson)
 	}
 }
 

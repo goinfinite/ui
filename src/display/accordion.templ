@@ -79,7 +79,7 @@ templ Accordion(componentSettings AccordionSettings) {
 					<span class={ "font-bold " + textCaseClass }>{ item.Title }</span>
 					<i class="ph-bold ph-plus absolute right-0 top-1.5 text-xs transition duration-300 group-open/accordion:rotate-45"></i>
 				</summary>
-				<div class={ "mt-4 flex w-full flex-col gap-5 rounded-lg " + contentPaddingClass + " " + contentBackgroundColorClass }>
+				<div class={ "mt-4 flex w-full flex-col gap-5 " + uiToolset.BorderRadiusClassResolver("", "rounded-lg") + " " + contentPaddingClass + " " + contentBackgroundColorClass }>
 					@item.Content
 				</div>
 			</details>

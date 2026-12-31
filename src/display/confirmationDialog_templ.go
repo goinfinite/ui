@@ -123,7 +123,7 @@ func confirmationDialogTargetReferences(settings ConfirmationDialogSettings, ton
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var4 = []any{"inline-block rounded-md border-2 border-dashed px-2 py-1 " + uiToolset.BorderColorClassResolver(tone.TargetChipBorderColor, "")}
+				var templ_7745c5c3_Var4 = []any{"inline-block " + uiToolset.BorderRadiusClassResolver("", "rounded-md") + " border-2 border-dashed px-2 py-1 " + uiToolset.BorderColorClassResolver(tone.TargetChipBorderColor, "")}
 				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var4...)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
@@ -528,7 +528,7 @@ func confirmationDialog(settings ConfirmationDialogSettings, tone confirmationTo
 			settings.HeaderIconPosition = HeaderIconPositionTop
 		}
 		if settings.HeaderIconBorderRadius == "" {
-			settings.HeaderIconBorderRadius = uiToolset.BorderRadiusXl
+			settings.HeaderIconBorderRadius = uiToolset.BorderRadiusTokenResolver("", uiToolset.BorderRadiusXl)
 		}
 		if settings.HeaderIconPaddingSize == "" {
 			settings.HeaderIconPaddingSize = uiToolset.PaddingSizeLg

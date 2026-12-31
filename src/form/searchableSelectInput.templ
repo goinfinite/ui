@@ -92,7 +92,7 @@ templ searchableSelectInputShell(settings searchableSelectInputShellSettings) {
 		@templ.JSONScript(configScriptId, settings.ClientConfig)
 		<div class="flex w-full flex-col">
 			<fieldset
-				class="bg-neutral-50/7.5 relative -mt-1.5 w-full rounded border border-neutral-50/5 transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30"
+				class={ "bg-neutral-50/7.5 relative -mt-1.5 w-full " + uiToolset.BorderRadiusClassResolver("", "rounded") + " border border-neutral-50/5 transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30" }
 				:class={ "!(" + hasSelectionExpression + ") && 'mt-0'" }
 			>
 				<legend
@@ -175,7 +175,7 @@ templ searchableSelectInputTriggerEndIcons(settings searchableSelectInputShellSe
 			x-show={ hasSelectionExpression }
 			aria-label="Clear selection"
 			@click.stop.prevent={ searchableSelectInputClearExpressionBuilder(settings.TwoWayStatePath, settings.ClientConfig.IsMultiSelect, settings.OnChangeSuffix) }
-			class="flex cursor-pointer items-center justify-center rounded bg-transparent leading-none transition-colors hover:text-neutral-300"
+			class={ "flex cursor-pointer items-center justify-center " + uiToolset.BorderRadiusClassResolver("", "rounded") + " bg-transparent leading-none transition-colors hover:text-neutral-300" }
 		>
 			<i class="ph-bold ph-x-circle text-lg"></i>
 		</button>
@@ -241,7 +241,7 @@ templ searchableSelectInputOptionRow(
 			class="flex w-full cursor-pointer items-center gap-2 bg-transparent px-3 py-2 text-left outline-none transition-colors hover:bg-neutral-50/5 focus-visible:bg-neutral-50/10 focus-visible:outline-none"
 		>
 			<span
-				class="flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 transition-colors"
+				class={ "flex h-4 w-4 shrink-0 items-center justify-center " + uiToolset.BorderRadiusClassResolver("", "rounded") + " border-2 transition-colors" }
 				:class={ selectedExpression + " ? 'border-secondary-500 text-secondary-500' : 'border-neutral-50/20 text-transparent'" }
 			>
 				<i class="ph-bold ph-check text-[0.625rem]"></i>
@@ -278,15 +278,16 @@ templ searchableSelectInputSelectedTags(settings searchableSelectInputShellSetti
 	if settings.TagInnerBackgroundColor != "" {
 		{{ tagInnerBackgroundColor = settings.TagInnerBackgroundColor }}
 	}
+	{{ defaultRadiusClass := uiToolset.BorderRadiusClassResolver("", "rounded") }}
 	<template x-for={ "selectedValue in " + settings.TwoWayStatePath } :key="selectedValue">
-		<span class={ "inline-flex w-fit max-w-full items-center rounded border bg-" + tagOuterBackgroundColor + " border-" + tagOuterBackgroundColor + " text-" + tagOuterTextColor }>
-			<span class={ "max-w-full truncate rounded px-1.5 py-0.5 text-xs bg-" + tagInnerBackgroundColor } x-text="optionLabelResolver(selectedValue)"></span>
+		<span class={ "inline-flex w-fit max-w-full items-center " + defaultRadiusClass + " border bg-" + tagOuterBackgroundColor + " border-" + tagOuterBackgroundColor + " text-" + tagOuterTextColor }>
+			<span class={ "max-w-full truncate " + defaultRadiusClass + " px-1.5 py-0.5 text-xs bg-" + tagInnerBackgroundColor } x-text="optionLabelResolver(selectedValue)"></span>
 			<button
 				type="button"
 				if settings.IsDisabledOneWayStatePath != "" {
 					:disabled={ settings.IsDisabledOneWayStatePath }
 				}
-				class="flex cursor-pointer items-center rounded bg-transparent p-0.5 transition-opacity hover:opacity-80"
+				class={ "flex cursor-pointer items-center " + defaultRadiusClass + " bg-transparent p-0.5 transition-opacity hover:opacity-80" }
 				:aria-label="'Remove ' + optionLabelResolver(selectedValue)"
 				@click.stop={ searchableSelectInputTagRemoveExpressionBuilder(settings.TwoWayStatePath, "selectedValue", settings.OnChangeSuffix) }
 			>

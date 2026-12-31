@@ -51,7 +51,7 @@ templ TextArea(componentSettings TextAreaSettings) {
 	{{ labelAccessibleNameExpression := statePathFallbackExpressionBuilder(componentSettings.LabelOneWayStatePath, componentSettings.Label) }}
 	<!-- TextArea -->
 	<fieldset
-		class="bg-neutral-50/7.5 relative -mt-2 first:mt-0 w-full rounded border border-neutral-50/5 transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30"
+		class={ "bg-neutral-50/7.5 relative -mt-2 first:mt-0 w-full " + uiToolset.BorderRadiusClassResolver("", "rounded") + " border border-neutral-50/5 transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30" }
 		if componentSettings.TwoWayStatePath != "" {
 			:class={ `!` + componentSettings.TwoWayStatePath + ` && 'mt-0'` }
 		}

@@ -422,7 +422,7 @@ func CronSchedule(componentSettings CronScheduleSettings) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var16 = []any{"ml-auto rounded px-1.5 py-0.5 font-mono " + sizeTokens.TextSize + " " + previewCodeBackgroundClass + " " + previewCodeTextColorClass + " " + textCaseClass}
+			var templ_7745c5c3_Var16 = []any{"ml-auto " + uiToolset.BorderRadiusClassResolver("", "rounded") + " px-1.5 py-0.5 font-mono " + sizeTokens.TextSize + " " + previewCodeBackgroundClass + " " + previewCodeTextColorClass + " " + textCaseClass}
 			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var16...)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err

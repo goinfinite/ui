@@ -165,8 +165,9 @@ templ Tabs(componentSettings TabSettings) {
 	if contentRingClasses != "" {
 		{{ tabPanelsClasses += " " + contentRingClasses }}
 	}
-	if componentSettings.ContentBorderRadius != "" {
-		{{ tabPanelsClasses += " rounded-" + uiToolset.BorderRadiusTokenResolver(componentSettings.ContentBorderRadius, uiToolset.BorderRadiusMd) }}
+	{{ contentBorderRadiusClass := uiToolset.BorderRadiusClassResolver(componentSettings.ContentBorderRadius, "") }}
+	if contentBorderRadiusClass != "" {
+		{{ tabPanelsClasses += " " + contentBorderRadiusClass }}
 	}
 	{{ tabPanelsClasses += " " + uiToolset.TextColorClassResolver(componentSettings.ContentTextColor, "") }}
 	<!-- Tabs -->

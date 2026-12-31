@@ -98,7 +98,7 @@ func PageHeading(componentSettings PageHeadingSettings) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if componentSettings.HeaderIconBorderRadius == "" {
-				componentSettings.HeaderIconBorderRadius = uiToolset.BorderRadiusXl
+				componentSettings.HeaderIconBorderRadius = uiToolset.BorderRadiusTokenResolver("", uiToolset.BorderRadiusXl)
 			}
 		}
 		if componentSettings.Description != "" {

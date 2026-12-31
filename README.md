@@ -21,6 +21,8 @@ The page `<head>` must load Alpine.js, a Tailwind-compatible CSS engine, and Pho
 
 Set the `primary` and `secondary` colors in `window.__unocss`, in a plain `<script>` before the head tags. The UnoCSS runtime ignores `tailwind.config.js`.
 
+Set the default border radius for component surfaces at startup with `uiToolset.SetDefaultBorderRadius(uiToolset.BorderRadiusXl)`. Use `uiToolset.BorderRadiusNone` for square edges, any `uiToolset.BorderRadius*` token such as `BorderRadiusXs` through `BorderRadiusXl` for rounded surfaces, or pass `""` to restore each component's own default. An explicit per-component radius or square or circular shape takes priority; `ShapeRounded` follows the shared default.
+
 [CHANGELOG.md](CHANGELOG.md) holds the release history.
 
 ## Usage

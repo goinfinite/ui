@@ -86,14 +86,14 @@ templ Toast(componentSettings ToastSettings) {
 		x-init={ "$store.toast.displayDurationMs = " + autoDismissMilliseconds }
 		role="alert"
 	>
-		{{ toastIconClasses := "ph-duotone rounded p-2 " + toastIconSizeClasses }}
+		{{ toastIconClasses := "ph-duotone " + uiToolset.BorderRadiusClassResolver("", "rounded") + " p-2 " + toastIconSizeClasses }}
 		<i x-show="$store.toast.toastType == 'success'" class={ "ph-seal-check bg-green-800 " + toastIconClasses }></i>
 		<i x-show="$store.toast.toastType == 'partialSuccess'" class={ "ph-seal-warning bg-yellow-800 " + toastIconClasses }></i>
 		<i x-show="$store.toast.toastType == 'danger'" class={ "ph-warning-octagon bg-red-800 " + toastIconClasses }></i>
 		<div x-text="$store.toast.toastMessage"></div>
 		<i
 			@click="$store.toast.clearToast()"
-			class="ph-bold ph-x cursor-pointer rounded p-1 text-xs hover:opacity-75"
+			class={ "ph-bold ph-x cursor-pointer " + uiToolset.BorderRadiusClassResolver("", "rounded") + " p-1 text-xs hover:opacity-75" }
 		></i>
 	</div>
 }

@@ -94,6 +94,127 @@ func TestBorderRadiusTokenResolver(t *testing.T) {
 	}
 }
 
+func TestDefaultBorderRadiusResolvers(testingHandle *testing.T) {
+	testingHandle.Cleanup(func() {
+		SetDefaultBorderRadius("")
+	})
+	testCases := []struct {
+		name          string
+		defaultToken  string
+		resolver      func() string
+		expectedClass string
+	}{
+		{
+			name:          "default token follows xl",
+			defaultToken:  BorderRadiusXl,
+			resolver:      DefaultBorderRadiusTokenResolver,
+			expectedClass: BorderRadiusXl,
+		},
+		{
+			name:         "empty token uses shared default",
+			defaultToken: BorderRadiusXl,
+			resolver: func() string {
+				return BorderRadiusTokenResolver("", BorderRadiusMd)
+			},
+			expectedClass: BorderRadiusXl,
+		},
+		{
+			name:         "explicit token keeps priority",
+			defaultToken: BorderRadiusXl,
+			resolver: func() string {
+				return BorderRadiusTokenResolver(BorderRadiusSm, BorderRadiusMd)
+			},
+			expectedClass: BorderRadiusSm,
+		},
+		{
+			name:         "class resolver uses shared default",
+			defaultToken: BorderRadiusXl,
+			resolver: func() string {
+				return BorderRadiusClassResolver("", "rounded")
+			},
+			expectedClass: "rounded-xl",
+		},
+		{
+			name:         "edge resolver uses shared default",
+			defaultToken: BorderRadiusXl,
+			resolver: func() string {
+				return BorderRadiusEdgeClassResolver("", "l", "rounded-l")
+			},
+			expectedClass: "rounded-l-xl",
+		},
+		{
+			name:         "rounded shape uses shared default",
+			defaultToken: BorderRadiusXl,
+			resolver: func() string {
+				return ShapeClassResolver(ShapeRounded, "rounded")
+			},
+			expectedClass: "rounded-xl",
+		},
+		{
+			name:         "empty shape uses shared default",
+			defaultToken: BorderRadiusXl,
+			resolver: func() string {
+				return ShapeClassResolver("", "rounded-full")
+			},
+			expectedClass: "rounded-xl",
+		},
+		{
+			name:         "circular shape stays circular",
+			defaultToken: BorderRadiusXl,
+			resolver: func() string {
+				return ShapeClassResolver(ShapeCircular, "rounded")
+			},
+			expectedClass: "rounded-full",
+		},
+		{
+			name:         "none makes classes square",
+			defaultToken: BorderRadiusNone,
+			resolver: func() string {
+				return BorderRadiusClassResolver("", "rounded")
+			},
+			expectedClass: "rounded-none",
+		},
+		{
+			name:         "none makes edges square",
+			defaultToken: BorderRadiusNone,
+			resolver: func() string {
+				return BorderRadiusEdgeClassResolver("", "t", "rounded-t-md")
+			},
+			expectedClass: "rounded-t-none",
+		},
+		{
+			name:         "none makes rounded shape square",
+			defaultToken: BorderRadiusNone,
+			resolver: func() string {
+				return ShapeClassResolver(ShapeRounded, "rounded")
+			},
+			expectedClass: "rounded-none",
+		},
+		{
+			name:          "invalid token resets to fallback",
+			defaultToken:  "huge",
+			resolver:      DefaultBorderRadiusTokenResolver,
+			expectedClass: "",
+		},
+		{
+			name:         "reset restores component fallback",
+			defaultToken: "huge",
+			resolver: func() string {
+				return BorderRadiusClassResolver("", "rounded")
+			},
+			expectedClass: "rounded",
+		},
+	}
+	for _, testCase := range testCases {
+		testingHandle.Run(testCase.name, func(testingHandle *testing.T) {
+			SetDefaultBorderRadius(testCase.defaultToken)
+			if got := testCase.resolver(); got != testCase.expectedClass {
+				testingHandle.Errorf("resolved = %q, want %q", got, testCase.expectedClass)
+			}
+		})
+	}
+}
+
 func TestBorderRadiusClassResolver(t *testing.T) {
 	testCases := []struct {
 		name          string

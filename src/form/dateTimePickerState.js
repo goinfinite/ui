@@ -15,6 +15,7 @@ UiToolset.RegisterAlpineState(() => {
     const options = config || {};
     const styleOptions = options.style || {};
     const dayStyle = {
+      borderRadiusToken: styleOptions.dayBorderRadiusToken || "md",
       disabledTextColor: styleOptions.dayDisabledTextColor || "neutral-600",
       hoverBackgroundColor:
         styleOptions.dayHoverBackgroundColor || "neutral-50/10",
@@ -392,7 +393,7 @@ UiToolset.RegisterAlpineState(() => {
         }
         if (day.isRangeStart) {
           classes.push(
-            "rounded-l-md",
+            `rounded-l-${dayStyle.borderRadiusToken}`,
             `bg-${dayStyle.selectedBackgroundColor}`,
             "font-bold",
             `text-${dayStyle.selectedTextColor}`,
@@ -400,7 +401,7 @@ UiToolset.RegisterAlpineState(() => {
         }
         if (day.isRangeEnd) {
           classes.push(
-            "rounded-r-md",
+            `rounded-r-${dayStyle.borderRadiusToken}`,
             `bg-${dayStyle.selectedBackgroundColor}`,
             "font-bold",
             `text-${dayStyle.selectedTextColor}`,
@@ -408,7 +409,7 @@ UiToolset.RegisterAlpineState(() => {
         }
         if (day.isSelected && !this.isRange) {
           classes.push(
-            "rounded-md",
+            `rounded-${dayStyle.borderRadiusToken}`,
             `bg-${dayStyle.selectedBackgroundColor}`,
             "font-bold",
             `text-${dayStyle.selectedTextColor}`,

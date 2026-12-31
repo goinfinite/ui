@@ -5,7 +5,37 @@ import (
 	"context"
 	"strings"
 	"testing"
+
+	uiToolset "github.com/goinfinite/ui/src/toolset"
 )
+
+func TestInputFieldRendersDefaultBorderRadius(testingHandle *testing.T) {
+	testingHandle.Cleanup(func() {
+		uiToolset.SetDefaultBorderRadius("")
+	})
+	uiToolset.SetDefaultBorderRadius(uiToolset.BorderRadiusXl)
+	var buffer bytes.Buffer
+	renderErr := InputField(InputFieldSettings{
+		InputType:       InputTypeText,
+		InputName:       "name",
+		Label:           "Name",
+		AffixLeftValue:  "https://",
+		AffixRightValue: ".com",
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("InputFieldRenderFailed: %v", renderErr)
+	}
+	renderedHtml := buffer.String()
+	for _, expectedFragment := range []string{
+		"min-w-0 rounded-xl border",
+		"rounded-l-xl border-r",
+		"rounded-r-xl border-l",
+	} {
+		if !strings.Contains(renderedHtml, expectedFragment) {
+			testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedFragment)
+		}
+	}
+}
 
 func TestInputFieldRendersHintTooltipSizeClasses(t *testing.T) {
 	var buffer bytes.Buffer

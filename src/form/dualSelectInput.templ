@@ -65,7 +65,7 @@ templ DualSelectInput(componentSettings DualSelectInputSettings) {
 	{{ fieldBackgroundClass := uiToolset.BackgroundColorClassResolver(fieldStyle.BackgroundColor, "bg-neutral-50/7.5") }}
 	{{ fieldBorderClass := uiToolset.BorderColorClassResolver(fieldStyle.BorderColor, "border-neutral-50/5") }}
 	{{ fieldBorderRadiusClass := uiToolset.BorderRadiusClassResolver(fieldStyle.BorderRadius, "rounded") }}
-	{{ fieldRightBorderRadiusClass := "rounded-r" + strings.TrimPrefix(fieldBorderRadiusClass, "rounded") }}
+	{{ fieldRightBorderRadiusClass := uiToolset.BorderRadiusEdgeClassResolver(fieldStyle.BorderRadius, "r", "rounded-r") }}
 	{{ fieldDividerClass := uiToolset.BorderColorClassResolver(fieldStyle.DividerColor, "border-neutral-50/5") }}
 	{{ fieldTextColorClass := uiToolset.TextColorClassResolver(fieldStyle.TextColor, "text-neutral-100") }}
 	{{ fieldsetClasses := fieldBackgroundClass + " relative -mt-" + sizeTokens.LabelOffset + " flex w-full min-w-0 grow flex-col " + fieldBorderRadiusClass + " border " + fieldBorderClass + " transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30" }}

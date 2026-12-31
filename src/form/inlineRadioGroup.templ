@@ -27,7 +27,7 @@ templ InlineRadioGroup(componentSettings InlineRadioGroupSettings) {
 	{{ contentClasses := inlineGroupContentClassesResolver(componentSettings.Orientation, componentSettings.MaxVisibleOptions) }}
 	{{ maxVisibleOptionsStyle := inlineGroupMaxVisibleOptionsStyle(componentSettings.MaxVisibleOptions) }}
 	<div class="flex w-full flex-col">
-		<fieldset class="bg-neutral-50/7.5 relative -mt-1.5 w-full rounded border border-neutral-50/5 transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30">
+		<fieldset class={ "bg-neutral-50/7.5 relative -mt-1.5 w-full " + uiToolset.BorderRadiusClassResolver("", "rounded") + " border border-neutral-50/5 transition-colors focus-within:border-neutral-50/30 hover:border-neutral-50/30" }>
 			<legend class={ legendClasses }>
 				@statePathBoundLabelText(componentSettings.Label, componentSettings.LabelOneWayStatePath)
 			</legend>

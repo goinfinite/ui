@@ -82,7 +82,7 @@ func InputHintTooltip(componentSettings InputHintSettings) templ.Component {
 			iconClasses = "ph-bold ph-info text-sm text-neutral-400 transition-colors hover:text-neutral-100"
 		}
 		if componentSettings.IconStyle == InputHintIconStyleBoxed {
-			iconClasses = "ph-bold ph-info text-base leading-none border-1 rounded border-neutral-50/5 bg-neutral-50/5 p-1 text-neutral-100 transition-colors hover:border-neutral-50/30 hover:bg-neutral-50/20"
+			iconClasses = "ph-bold ph-info text-base leading-none border-1 " + uiToolset.BorderRadiusClassResolver("", "rounded") + " border-neutral-50/5 bg-neutral-50/5 p-1 text-neutral-100 transition-colors hover:border-neutral-50/30 hover:bg-neutral-50/20"
 		}
 		tooltipSurfaceClasses := uiToolset.TooltipSurfaceClassesResolver(
 			uiToolset.TooltipSurfaceSettings{

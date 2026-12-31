@@ -145,7 +145,7 @@ templ carouselBodyRegion[Item any](componentSettings CarouselSettings[Item]) {
 			<p class="text-sm text-neutral-400">Could not refresh the carousel.</p>
 			<button
 				type="button"
-				class="rounded bg-neutral-50/7.5 px-3 py-1.5 text-sm font-bold text-neutral-50 transition-all hover:bg-neutral-50/12.5"
+				class={ uiToolset.BorderRadiusClassResolver("", "rounded") + " bg-neutral-50/7.5 px-3 py-1.5 text-sm font-bold text-neutral-50 transition-all hover:bg-neutral-50/12.5" }
 				@click="refresh()"
 			>
 				Retry

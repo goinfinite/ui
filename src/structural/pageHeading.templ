@@ -69,7 +69,7 @@ templ PageHeading(componentSettings PageHeadingSettings) {
 			{{ componentSettings.HeaderIconPaddingSize = uiToolset.PaddingSizeSm }}
 		}
 		if componentSettings.HeaderIconBorderRadius == "" {
-			{{ componentSettings.HeaderIconBorderRadius = uiToolset.BorderRadiusXl }}
+			{{ componentSettings.HeaderIconBorderRadius = uiToolset.BorderRadiusTokenResolver("", uiToolset.BorderRadiusXl) }}
 		}
 	}
 	if componentSettings.Description != "" {

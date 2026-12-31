@@ -1,6 +1,9 @@
 package uiToolset
 
-import "strings"
+import (
+	"strings"
+	"sync/atomic"
+)
 
 const (
 	BorderRadiusNone string = "none"
@@ -72,12 +75,43 @@ func BorderColorClassResolver(borderColor, fallbackClass string) string {
 	return fallbackClass
 }
 
-func BorderRadiusTokenResolver(borderRadius, fallbackToken string) string {
+var defaultBorderRadius atomic.Pointer[string]
+
+func normalizeBorderRadiusToken(borderRadius string) string {
 	switch borderRadius {
 	case BorderRadiusNone, BorderRadiusXs, BorderRadiusSm, BorderRadiusMd,
 		BorderRadiusLg, BorderRadiusXl, BorderRadius2xl, BorderRadius3xl,
 		BorderRadiusFull:
 		return borderRadius
+	}
+	return ""
+}
+
+func SetDefaultBorderRadius(borderRadius string) {
+	normalizedToken := normalizeBorderRadiusToken(borderRadius)
+	if normalizedToken == "" {
+		defaultBorderRadius.Store(nil)
+		return
+	}
+	defaultBorderRadius.Store(&normalizedToken)
+}
+
+func DefaultBorderRadiusTokenResolver() string {
+	tokenPointer := defaultBorderRadius.Load()
+	if tokenPointer == nil {
+		return ""
+	}
+	return *tokenPointer
+}
+
+func BorderRadiusTokenResolver(borderRadius, fallbackToken string) string {
+	resolvedToken := normalizeBorderRadiusToken(borderRadius)
+	if resolvedToken != "" {
+		return resolvedToken
+	}
+	defaultToken := DefaultBorderRadiusTokenResolver()
+	if defaultToken != "" {
+		return defaultToken
 	}
 	return fallbackToken
 }
@@ -91,15 +125,32 @@ func BorderRadiusClassResolver(borderRadius, fallbackClass string) string {
 }
 
 func ShapeClassResolver(shape, fallbackClass string) string {
-	switch shape {
-	case ShapeCircular:
+	if shape == ShapeCircular {
 		return "rounded-full"
-	case ShapeRounded:
-		return "rounded"
-	case ShapeSquare:
+	}
+	if shape == ShapeSquare {
 		return "rounded-none"
 	}
+	if shape == ShapeRounded || shape == "" {
+		defaultRadiusClass := BorderRadiusClassResolver("", "")
+		if defaultRadiusClass != "" {
+			return defaultRadiusClass
+		}
+		if shape == ShapeRounded {
+			return "rounded"
+		}
+	}
 	return fallbackClass
+}
+
+func BorderRadiusEdgeClassResolver(
+	borderRadius, edge, fallbackClass string,
+) string {
+	resolvedToken := BorderRadiusTokenResolver(borderRadius, "")
+	if resolvedToken == "" {
+		return fallbackClass
+	}
+	return "rounded-" + edge + "-" + resolvedToken
 }
 
 func ShadowClassResolver(shadowSize, fallbackClass string) string {
