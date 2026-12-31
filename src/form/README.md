@@ -203,7 +203,8 @@ A number box and a slider on one state path. The user types the value or drags i
 - `Min`, `Max`, and `Step` default to `"0"`, `"100"`, and `"1"`. They set the slider track. `InputMin`, `InputMax`, and `InputStep` override the number box bounds and fall back to `Min`, `Max`, and `Step`.
 - `LabelOneWayStatePath` forwards to the number box label and the slider accessible name. `Label` remains the static fallback.
 - The box keeps a draft while the user types, so a partial value does not reach the path.
-- On `change` (blur or Enter), the field keeps the draft between `InputMin` and `InputMax`, moves it to the nearest `InputStep`, and writes a number to the input path. An empty or invalid draft returns to the path value. The input keeps a value above the slider max, and the slider stays clamped to its own bounds.
+- On `change` (blur or Enter), the field keeps the draft between `InputMin` and `InputMax`, moves it to the nearest `InputStep`, and writes a number to the input path. An empty or invalid draft returns to the path value unless `IsClearable` is set. The input keeps a value above the slider max, and the slider stays clamped to its own bounds.
+- `IsClearable` lets an empty commit write `""` to the input path instead of restoring the previous number. The slider stays at its minimum, a separate slider path receives that minimum, non-empty values keep clamp and step validation, and the empty named input submits as an empty field.
 - `InputTwoWayStatePath` and `SliderTwoWayStatePath` split the input and slider bindings when the caller needs separate state. Both default to `TwoWayStatePath`.
 - `ShouldSyncSliderOnInput` moves the slider on every keystroke while the input path waits for the `change` commit. Without it the slider follows on `change`.
 - `UnitSuffix` shows as a right affix. `Size` takes an `InputFieldSize*` constant and scales the box and the slider.

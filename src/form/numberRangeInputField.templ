@@ -33,6 +33,7 @@ type NumberRangeInputFieldSettings struct {
 	InputMin                string
 	InputStep               string
 	InputTwoWayStatePath    string
+	IsClearable             bool
 	IsRequired              bool
 	IsValueLabelsHidden     bool
 	Max                     string
@@ -247,7 +248,7 @@ templ NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) {
 	<div
 		class="@container w-full"
 		data-ui-number-range-root
-		x-data={ templ.JSFuncCall("numberRangeInputField", inputBounds.Min, inputBounds.Max, inputBounds.Step, sliderBounds.Min, sliderBounds.Max, sliderBounds.Step, inputStatePath, sliderStatePath, componentSettings.ShouldSyncSliderOnInput) }
+		x-data={ templ.JSFuncCall("numberRangeInputField", inputBounds.Min, inputBounds.Max, inputBounds.Step, sliderBounds.Min, sliderBounds.Max, sliderBounds.Step, inputStatePath, sliderStatePath, componentSettings.ShouldSyncSliderOnInput, componentSettings.IsClearable) }
 		x-effect={ "syncNumberRangeInputFromPath(" + inputStatePath + ")" }
 	>
 		<div

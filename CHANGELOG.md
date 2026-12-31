@@ -3,6 +3,7 @@
 ```log
 0.4.3 - 2026/12/30
 fix: register Alpine state scripts inside x-if templates and out-of-band swaps, scoped to swapped nodes and cleaned up after execution
+feat: add IsClearable to NumberRangeInputField to write an empty string on an empty commit, keep the slider at minimum, and submit an empty field
 feat: add SetDefaultBorderRadius to control the shared border radius of component surfaces from square edges through Xl and the existing larger radius tokens
 feat: add RangeSlider Track.TickLabelOrientation with horizontal, diagonal, vertical, and custom angle modes with measured spacing and a TickLabelOffsetRem gap override
 fix: keep RangeSlider Track.TickLabels inside the track and reserve top/bottom padding for Track value labels so adjacent sliders do not overlap

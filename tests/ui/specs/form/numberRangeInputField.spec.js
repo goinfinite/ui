@@ -68,6 +68,71 @@ test.describe("NumberRangeInputField", () => {
   });
 });
 
+test.describe("NumberRangeInputField clearable", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(`/index.html${numberRangeSection}`);
+  });
+
+  test("@browser clearing the box writes an empty string and keeps the slider at minimum", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(
+      page,
+      numberRangeSection,
+      "Clearable Optional Value",
+    );
+    const input = panel.locator('input[name="optionalMax"]');
+    const slider = panel.locator("input[type=range]");
+    const readout = panel.locator("p", { hasText: "optionalMax:" });
+    const form = panel.locator("form");
+
+    await expect(input).toHaveValue("100");
+    await expect(slider).toHaveValue("100");
+    await expect(readout).toContainText("optionalMax: 100");
+
+    await input.fill("");
+    await input.dispatchEvent("change");
+
+    await expect(input).toHaveValue("");
+    await expect(readout).toContainText('optionalMax: ""');
+    await expect(slider).toHaveValue("10");
+    expect(
+      await form.evaluate((element) =>
+        new FormData(element).get("optionalMax"),
+      ),
+    ).toBe("");
+  });
+
+  test("@browser non-empty values keep clamping and snapping after a clear", async ({
+    page,
+  }) => {
+    const panel = await openExamplePanel(
+      page,
+      numberRangeSection,
+      "Clearable Optional Value",
+    );
+    const input = panel.locator('input[name="optionalMax"]');
+    const slider = panel.locator("input[type=range]");
+    const readout = panel.locator("p", { hasText: "optionalMax:" });
+
+    await input.fill("");
+    await input.dispatchEvent("change");
+    await expect(readout).toContainText('optionalMax: ""');
+
+    await input.fill("9999");
+    await input.dispatchEvent("change");
+    await expect(input).toHaveValue("400");
+    await expect(slider).toHaveValue("400");
+    await expect(readout).toContainText("optionalMax: 400");
+
+    await input.fill("137");
+    await input.dispatchEvent("change");
+    await expect(input).toHaveValue("140");
+    await expect(slider).toHaveValue("140");
+    await expect(readout).toContainText("optionalMax: 140");
+  });
+});
+
 test.describe("NumberRangeInputField separate bounds", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(`/index.html${numberRangeSection}`);

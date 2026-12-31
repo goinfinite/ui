@@ -170,6 +170,44 @@ templ NumberRangeInputFieldSliderAppearanceExample() {
 	}
 }
 
+templ NumberRangeInputFieldClearableExample() {
+	{{
+		clearableUsage := `@uiForm.NumberRangeInputField(uiForm.NumberRangeInputFieldSettings{
+	InputName:       "optionalMax",
+	Label:           "Optional Maximum",
+	TwoWayStatePath: "optionalMax",
+
+	// OptionalFields
+	IsClearable: true,
+	Min:         "10",
+	Max:         "400",
+	Step:        "10",
+	UnitSuffix:  "%",
+})`
+	}}
+	@DemoExampleCard(
+		"Clearable Optional Value",
+		"IsClearable writes an empty string when the user clears the number box and commits on change. Non-empty values still clamp and snap, the slider stays at Min while the value is empty, and the empty named input submits an empty field.",
+		"/form/numberRangeInputField.templ", clearableUsage,
+	) {
+		<form class="flex flex-col gap-4" x-data="{optionalMax: 100}">
+			@uiForm.NumberRangeInputField(uiForm.NumberRangeInputFieldSettings{
+				InputName:       "optionalMax",
+				Label:           "Optional Maximum",
+				TwoWayStatePath: "optionalMax",
+				IsClearable:     true,
+				Min:             "10",
+				Max:             "400",
+				Step:            "10",
+				UnitSuffix:      "%",
+			})
+			<p class={ DemoLiveStateClasses }>
+				optionalMax: <span x-text="JSON.stringify(optionalMax)"></span>
+			</p>
+		</form>
+	}
+}
+
 templ NumberRangeInputFieldDemo() {
 	{{
 		demoUsage := `@uiForm.NumberRangeInputField(uiForm.NumberRangeInputFieldSettings{
@@ -211,6 +249,7 @@ templ NumberRangeInputFieldDemo() {
 		@DemoAdvancedExamples("number-range-input-field-demo", []uiDisplay.AccordionItemSettings{
 			{Title: "Slider Display", Icon: "ph-arrows-in-line-horizontal", Content: NumberRangeInputFieldSliderDisplayExample()},
 			{Title: "Slider Appearance", Icon: "ph-palette", Content: NumberRangeInputFieldSliderAppearanceExample()},
+			{Title: "Clearable Optional Value", Icon: "ph-eraser", Content: NumberRangeInputFieldClearableExample()},
 			{Title: "Separate Bounds & Live Sync", Icon: "ph-arrows-out-line-horizontal", Content: NumberRangeInputFieldSeparateBoundsExample()},
 			{Title: "Tick Label Orientations", Icon: "ph-text-aa", Content: NumberRangeInputFieldTickLabelOrientationsExample()},
 			{Title: "Sizes", Icon: "ph-ruler", Content: NumberRangeInputFieldSizesExample()},

@@ -147,6 +147,23 @@ func TestNumberRangeInputFieldSliderAlignmentResolver(testingHandle *testing.T) 
 	}
 }
 
+func TestNumberRangeInputFieldRendersClearableFlag(testingHandle *testing.T) {
+	var buffer bytes.Buffer
+	renderErr := NumberRangeInputField(NumberRangeInputFieldSettings{
+		InputName:       "optionalMax",
+		Label:           "Optional Maximum",
+		TwoWayStatePath: "optionalMax",
+		IsClearable:     true,
+	}).Render(context.Background(), &buffer)
+	if renderErr != nil {
+		testingHandle.Fatalf("NumberRangeInputFieldRenderFailed: %v", renderErr)
+	}
+	expectedExpression := `x-data="numberRangeInputField(&#34;0&#34;,&#34;100&#34;,&#34;1&#34;,&#34;0&#34;,&#34;100&#34;,&#34;1&#34;,&#34;optionalMax&#34;,&#34;optionalMax&#34;,false,true)"`
+	if !strings.Contains(buffer.String(), expectedExpression) {
+		testingHandle.Errorf("RenderedHtmlMissingFragment: %q", expectedExpression)
+	}
+}
+
 func TestNumberRangeInputFieldRendersSeparateBoundsAndLiveSync(testingHandle *testing.T) {
 	var buffer bytes.Buffer
 	renderErr := NumberRangeInputField(NumberRangeInputFieldSettings{
@@ -177,9 +194,9 @@ func TestNumberRangeInputFieldRendersSeparateBoundsAndLiveSync(testingHandle *te
 	}
 	renderedHtml := buffer.String()
 	for _, expectedFragment := range []string{
-		"numberRangeInputField(&#34;0&#34;,&#34;256&#34;,&#34;1&#34;,&#34;0&#34;,&#34;128&#34;,&#34;0.5&#34;,&#34;cpuQuotaInput&#34;,&#34;cpuQuotaSlider&#34;,true)",
+		"numberRangeInputField(&#34;0&#34;,&#34;256&#34;,&#34;1&#34;,&#34;0&#34;,&#34;128&#34;,&#34;0.5&#34;,&#34;cpuQuotaInput&#34;,&#34;cpuQuotaSlider&#34;,true,false)",
 		`x-effect="syncNumberRangeInputFromPath(cpuQuotaInput)"`,
-		`x-data="numberRangeInputField(&#34;0&#34;,&#34;256&#34;,&#34;1&#34;,&#34;0&#34;,&#34;128&#34;,&#34;0.5&#34;,&#34;cpuQuotaInput&#34;,&#34;cpuQuotaSlider&#34;,true)"`,
+		`x-data="numberRangeInputField(&#34;0&#34;,&#34;256&#34;,&#34;1&#34;,&#34;0&#34;,&#34;128&#34;,&#34;0.5&#34;,&#34;cpuQuotaInput&#34;,&#34;cpuQuotaSlider&#34;,true,false)"`,
 		`@change="cpuQuotaInput = commitNumberRangeTypedValue(cpuQuotaInput)"`,
 		`@input="syncNumberRangeSliderFromTypedValue()"`,
 		`min="0"`,

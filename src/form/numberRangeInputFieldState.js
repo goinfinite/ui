@@ -23,12 +23,18 @@ UiToolset.RegisterAlpineState(() => {
       inputStatePath,
       sliderStatePath,
       shouldSyncSliderOnInput,
+      isClearable,
     ) => ({
       numberRangeTypedValue: "",
       numberRangeSliderValue: 0,
       lastSyncedSliderValue: null,
       shouldSyncSliderOnInput: Boolean(shouldSyncSliderOnInput),
+      isClearable: Boolean(isClearable),
       numberRangeTickLabelsHeightChangeListener: null,
+
+      numberRangeTypedValueIsEmptyResolver() {
+        return String(this.numberRangeTypedValue ?? "").trim() === "";
+      },
 
       boundedNumberRangeValueResolver(
         typedValue,
@@ -107,9 +113,13 @@ UiToolset.RegisterAlpineState(() => {
         if (!this.shouldSyncSliderOnInput) {
           return;
         }
+        let fallbackValue = this.numberRangeSliderValue;
+        if (this.isClearable && this.numberRangeTypedValueIsEmptyResolver()) {
+          fallbackValue = sliderMinText;
+        }
         const sliderValue = this.boundedNumberRangeValueResolver(
           this.numberRangeTypedValue,
-          this.numberRangeSliderValue,
+          fallbackValue,
           sliderMinText,
           sliderMaxText,
           sliderStepText,
@@ -118,6 +128,18 @@ UiToolset.RegisterAlpineState(() => {
       },
 
       commitNumberRangeTypedValue(fallbackValue) {
+        if (this.isClearable && this.numberRangeTypedValueIsEmptyResolver()) {
+          this.numberRangeTypedValue = "";
+          const sliderMinValue = this.boundedNumberRangeValueResolver(
+            sliderMinText,
+            sliderMinText,
+            sliderMinText,
+            sliderMaxText,
+            sliderStepText,
+          );
+          this.applySliderValueFromInput(sliderMinValue);
+          return "";
+        }
         const boundedInputValue = this.boundedNumberRangeValueResolver(
           this.numberRangeTypedValue,
           fallbackValue,

@@ -42,6 +42,7 @@ type NumberRangeInputFieldSettings struct {
 	InputMin                string
 	InputStep               string
 	InputTwoWayStatePath    string
+	IsClearable             bool
 	IsRequired              bool
 	IsValueLabelsHidden     bool
 	Max                     string
@@ -133,7 +134,7 @@ func numberRangeBox(rangeSettings NumberRangeInputFieldSettings, inputStatePath 
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression(inputStatePath + " = commitNumberRangeTypedValue(" + inputStatePath + ")").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 103, Col: 85}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 104, Col: 85}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var2)
 		if templ_7745c5c3_Err != nil {
@@ -301,7 +302,7 @@ func numberRangeSlider(rangeSettings NumberRangeInputFieldSettings, sliderAlignm
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(sliderTranslateRemText).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 206, Col: 68}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 207, Col: 68}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 			if templ_7745c5c3_Err != nil {
@@ -319,7 +320,7 @@ func numberRangeSlider(rangeSettings NumberRangeInputFieldSettings, sliderAlignm
 				var templ_7745c5c3_Var7 string
 				templ_7745c5c3_Var7, templ_7745c5c3_Err = templruntime.SanitizeStyleAttributeValues(sliderWrapperStyle)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 208, Col: 29}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 209, Col: 29}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 				if templ_7745c5c3_Err != nil {
@@ -416,9 +417,9 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var9 string
-		templ_7745c5c3_Var9, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.JSFuncCall("numberRangeInputField", inputBounds.Min, inputBounds.Max, inputBounds.Step, sliderBounds.Min, sliderBounds.Max, sliderBounds.Step, inputStatePath, sliderStatePath, componentSettings.ShouldSyncSliderOnInput)).Resolve(ctx)
+		templ_7745c5c3_Var9, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.JSFuncCall("numberRangeInputField", inputBounds.Min, inputBounds.Max, inputBounds.Step, sliderBounds.Min, sliderBounds.Max, sliderBounds.Step, inputStatePath, sliderStatePath, componentSettings.ShouldSyncSliderOnInput, componentSettings.IsClearable)).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 250, Col: 235}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 251, Col: 266}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var9)
 		if templ_7745c5c3_Err != nil {
@@ -431,7 +432,7 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templruntime.NewAttributeExpression("syncNumberRangeInputFromPath(" + inputStatePath + ")").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 251, Col: 67}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 252, Col: 67}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var10)
 		if templ_7745c5c3_Err != nil {
@@ -470,7 +471,7 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templruntime.NewAttributeExpression(rowPaddingRemText).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 256, Col: 59}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 257, Col: 59}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var13)
 			if templ_7745c5c3_Err != nil {
@@ -483,7 +484,7 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 			var templ_7745c5c3_Var14 string
 			templ_7745c5c3_Var14, templ_7745c5c3_Err = templruntime.NewAttributeExpression(rowPaddingSource).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 257, Col: 61}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 258, Col: 61}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var14)
 			if templ_7745c5c3_Err != nil {
@@ -501,7 +502,7 @@ func NumberRangeInputField(componentSettings NumberRangeInputFieldSettings) temp
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templruntime.SanitizeStyleAttributeValues(rowStyle)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 259, Col: 20}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `src/form/numberRangeInputField.templ`, Line: 260, Col: 20}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
